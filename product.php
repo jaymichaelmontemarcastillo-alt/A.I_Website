@@ -5,6 +5,151 @@ session_start();
 include 'includes/header.php';
 ?>
 
+<style>
+/* ================= PRODUCT DETAIL & GALLERY STYLES ================= */
+.problem-card {
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.problem-card.is-selected {
+  border-color: #f4a300 !important;
+  background-color: #fffaf0 !important;
+  box-shadow: 0 8px 24px rgba(244, 163, 0, 0.18) !important;
+  transform: translateY(-2px);
+}
+
+.product-detail {
+  margin-top: 30px;
+  padding: 10px 0 0 0;
+  background: transparent !important;
+  border-radius: 0;
+  box-shadow: none !important;
+  border: none !important;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.product-image-grid-wrapper {
+  position: relative;
+  overflow: hidden;
+  transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.product-image-grid-wrapper.is-collapsed {
+  max-height: 480px; /* Shows row 1 full and half of row 2 */
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 100px), transparent 100%);
+  mask-image: linear-gradient(to bottom, black calc(100% - 100px), transparent 100%);
+}
+
+.product-image-grid-wrapper.is-expanded {
+  max-height: 4500px;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.product-image-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.product-image-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #0a2a44;
+  box-shadow: 0 6px 20px rgba(10, 42, 68, 0.07);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.product-image-tile.tile-light {
+  background-color: #ffffff;
+  border: 1px solid #edf2f7;
+}
+
+.product-image-tile:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgba(10, 42, 68, 0.16);
+}
+
+.product-image-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.product-image-tile:hover img {
+  transform: scale(1.02);
+}
+
+/* See more button wrapper */
+.see-more-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.see-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 28px;
+  border-radius: 999px;
+  background: #fff9eb;
+  border: 1.5px solid #f4ba31;
+  color: #0a2a44;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(244, 186, 49, 0.16);
+  transition: all 0.25s ease;
+}
+
+.see-more-btn:hover {
+  background: #f4ba31;
+  color: #0a2a44;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(244, 186, 49, 0.3);
+}
+
+.see-more-btn i {
+  font-size: 13px;
+  transition: transform 0.25s ease;
+}
+
+@media (max-width: 900px) {
+  .product-image-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .product-image-grid-wrapper.is-collapsed {
+    max-height: 420px;
+  }
+}
+
+@media (max-width: 550px) {
+  .product-image-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .product-image-grid-wrapper.is-collapsed {
+    max-height: 340px;
+  }
+  .product-detail {
+    padding: 20px 15px;
+  }
+}
+</style>
+
 <main id="merch-page">
 
     <!-- FRAME 1: HERO -->
@@ -43,17 +188,22 @@ include 'includes/header.php';
                     <h3>Giveaways</h3>
                     <p>Keychains • Pins • Small Items</p>
                 </div>
-                <div class="problem-card reveal-init reveal-fade-in-up reveal-delay-3" role="button" tabindex="0" data-product-type="Print & Branding" data-product-details="Stickers, Labels, Tags, and Packaging">
-                    <div class="icon-circle"><i class="fas fa-box"></i></div>
-                    <h3>Print & Branding</h3>
-                    <p>Stickers • Labels • Tags • Packaging</p>
+                <div class="problem-card reveal-init reveal-fade-in-up reveal-delay-3" role="button" tabindex="0" data-product-type="Essentials" data-product-details="Notebooks, Umbrellas, Bags, and Daily Items">
+                    <div class="icon-circle"><i class="fas fa-briefcase"></i></div>
+                    <h3>Essentials</h3>
+                    <p>Notebooks • Umbrellas • Daily Items</p>
                 </div>
             </div>
-            <div id="product-detail" class="product-detail" aria-live="polite" hidden>
-                <p class="product-detail-label">Selected product type</p>
-                <h3 id="product-detail-title"></h3>
-                <p id="product-detail-description"></p>
-                <div id="product-image-grid" class="product-image-grid"></div>
+            <div id="product-detail" class="product-detail" aria-live="polite">
+                <div id="product-image-grid-wrapper" class="product-image-grid-wrapper is-collapsed">
+                    <div id="product-image-grid" class="product-image-grid"></div>
+                </div>
+                <div id="see-more-wrapper" class="see-more-wrapper">
+                    <button type="button" id="see-more-btn" class="see-more-btn" aria-expanded="false">
+                        <span id="see-more-text">See more</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                </div>
             </div>
 
         </div>
@@ -168,7 +318,7 @@ include 'includes/header.php';
         'Wearables' => 'wearables',
         'Drinkware' => 'drinkware',
         'Giveaways' => 'giveaways',
-        'Print & Branding' => 'print&branding'
+        'Essentials' => 'print&branding'
     ];
 
     $productImagesData = [];
@@ -178,10 +328,15 @@ include 'includes/header.php';
         if (is_dir($path)) {
             $files = scandir($path);
             foreach ($files as $file) {
-                if ($file !== '.' && $file !== '..') {
-                    $images[] = $file;
+                if ($file !== '.' && $file !== '..' && !is_dir($path . '/' . $file)) {
+                    $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+                    if (in_array($ext, ['png', 'jpg', 'jpeg', 'webp'])) {
+                        $images[] = $file;
+                    }
                 }
             }
+            natsort($images);
+            $images = array_values($images);
         }
         $productImagesData[$key] = $images;
     }
@@ -189,170 +344,114 @@ include 'includes/header.php';
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const productCards = document.querySelectorAll('#merch-page .problem-card');
-    const productDetail = document.getElementById('product-detail');
-    const productDetailTitle = document.getElementById('product-detail-title');
-    const productDetailDescription = document.getElementById('product-detail-description');
     const productImageGrid = document.getElementById('product-image-grid');
+    const gridWrapper = document.getElementById('product-image-grid-wrapper');
+    const seeMoreBtn = document.getElementById('see-more-btn');
+    const seeMoreText = document.getElementById('see-more-text');
+    const seeMoreWrapper = document.getElementById('see-more-wrapper');
     
     const productImages = <?php echo json_encode($productImagesData); ?>;
 
-    /* ===== Per-category layout maps =====
-       Each entry: { file, col, row, colSpan, rowSpan }
-       col/row are 1-indexed CSS grid positions.
-    */
-    const categoryLayouts = {
-        'Wearables': [
-            { file: 'wearable2.jpg',  col: 1, row: 1, colSpan: 1, rowSpan: 1, contain: true },
-            { file: 'wearable3.JPEG', col: 2, row: 1, colSpan: 1, rowSpan: 1, contain: true },
-            { file: 'wearable6.jpg',  col: 3, row: 1, colSpan: 1, rowSpan: 1, contain: true },
-            { file: 'wearable5.jpg',  col: 1, row: 2, colSpan: 1, rowSpan: 1, contain: true },
-            { file: 'wearable4.jpg',  col: 2, row: 2, colSpan: 1, rowSpan: 1, contain: true },
-            { file: 'wearable1.jpg',  col: 3, row: 2, colSpan: 1, rowSpan: 1, contain: true }
-        ],
-        'Giveaways': [
-            { file: 'giveaway4.jpg', col: 1, row: 1, contain: true },
-            { file: 'giveaway1.jpg', col: 2, row: 1, contain: true },
-            { file: 'giveaway2.jpg', col: 3, row: 1, contain: true },
-            { file: 'giveaway3.jpg', col: 4, row: 1, contain: true }
-        ],
-        'Drinkware': [
-            { file: 'drinkware7.JPEG', col: 1, row: 1, colSpan: 1, rowSpan: 2 },
-            { file: 'drinkware5.jpg',  col: 2, row: 1, colSpan: 1, rowSpan: 1, position: 'bottom center' },
-            { file: 'drinkware4.jpg',  col: 3, row: 1, colSpan: 1, rowSpan: 2 },
-            { file: 'drinkware2.JPEG', col: 2, row: 2, colSpan: 1, rowSpan: 1 },
-            { file: 'drinkware6.jpg',  col: 1, row: 3, colSpan: 1, rowSpan: 1.5 },
-            { file: 'drinkware3.jpg',  col: 3, row: 3, colSpan: 1, rowSpan: 1.5 },
-            { file: 'drinkware1.jpg',  col: 3, row: 3, colSpan: 1, rowSpan: 1.5 }
-        ],
-        'Print & Branding': [
-            { file: 'pb2.jpg',  col: 1, row: 1, colSpan: 1, rowSpan: 2 }, // Glass Award (Left Tall)
-            { file: 'pb1.jpg',  col: 2, row: 1, colSpan: 1, rowSpan: 1 }, // Pink Ribbons (Center Top)
-            { file: 'pb3.jpg',  col: 3, row: 1, colSpan: 1, rowSpan: 2 }, // Certificates (Right Tall)
-            { file: 'pb4.jpg',  col: 2, row: 2, colSpan: 1, rowSpan: 2 }, // Notebooks (Center Tall)
-            { file: 'pb5.jpg',  col: 1, row: 3, colSpan: 1, rowSpan: 1 }, // Pens (Left Bottom)
-            { file: 'pb6.JPEG', col: 3, row: 3, colSpan: 1, rowSpan: 1 }  // Umbrellas (Right Bottom)
-        ]
+    const categoryFolders = {
+        'Wearables': 'wearables',
+        'Drinkware': 'drinkware',
+        'Giveaways': 'giveaways',
+        'Essentials': 'print&branding'
     };
 
-    function showProductDetails(card) {
-        const productType = card.dataset.productType;
-        const imageFolder = productType.toLowerCase().replace(' & ', '&').replace(' ', '');
-        productDetailTitle.textContent = productType;
-        productDetailDescription.textContent = card.dataset.productDetails;
+    function renderCategoryImages(productType) {
+        const folder = categoryFolders[productType] || productType.toLowerCase().replace(' & ', '&').replace(' ', '');
+        const images = productImages[productType] || [];
         productImageGrid.innerHTML = '';
 
-        const layout = categoryLayouts[productType];
-
-        if (layout) {
-            /* ---- Use explicit Masonry layout ---- */
-            productImageGrid.className = 'product-image-grid grid-masonry';
-            
-            // Create necessary column containers dynamically
-            let maxCol = 3;
-            layout.forEach(item => { if (item.col > maxCol) maxCol = item.col; });
-            const cols = [];
-            for (let i = 0; i < maxCol; i++) {
-                const col = document.createElement('div');
-                col.className = 'masonry-col';
-                cols.push(col);
-            }
-
-            layout.forEach(function(item) {
-                const imagePath = 'assets/Product-Images/' + imageFolder + '/' + item.file;
-                const figure = document.createElement('figure');
-                figure.className = 'product-image-tile';
-
-                const img = document.createElement('img');
-                img.src = imagePath;
-                img.alt = productType + ' example';
-                img.loading = 'lazy';
-                img.tabIndex = 0;
-                
-                if (item.contain) {
-                    img.style.objectFit = 'contain';
-                }
-                if (item.position) {
-                    img.style.objectPosition = item.position;
-                }
-
-                img.addEventListener('error', function() {
-                    figure.remove();
-                });
-
-                figure.appendChild(img);
-                
-                // Append to the specific column
-                const colIndex = item.col - 1;
-                if (cols[colIndex]) {
-                    cols[colIndex].appendChild(figure);
-                }
-            });
-
-            // Append columns to grid
-            cols.forEach(col => {
-                if (col.hasChildNodes()) {
-                    productImageGrid.appendChild(col);
-                }
-            });
-        } else {
-            /* ---- Auto layout for other categories ---- */
-            productImageGrid.classList.add('grid-auto');
-            productImageGrid.classList.remove('grid-figma');
-
-            productImages[productType].forEach(function(imageName) {
-                const imagePath = 'assets/Product-Images/' + imageFolder + '/' + imageName;
-                const figure = document.createElement('figure');
-                figure.className = 'product-image-tile';
-
-                const img = document.createElement('img');
-                img.src = imagePath;
-                img.alt = productType + ' example';
-                img.loading = 'lazy';
-                img.tabIndex = 0;
-
-                function setOrientation() {
-                    if (img.naturalWidth && img.naturalHeight) {
-                        const ratio = img.naturalWidth / img.naturalHeight;
-                        figure.classList.remove('tile-landscape', 'tile-portrait');
-                        if (ratio >= 1) {
-                            figure.classList.add('tile-landscape');
-                        } else {
-                            figure.classList.add('tile-portrait');
-                        }
-                    }
-                }
-
-                img.addEventListener('load', setOrientation);
-                img.addEventListener('error', function() {
-                    figure.remove();
-                });
-
-                figure.appendChild(img);
-                productImageGrid.appendChild(figure);
-
-                if (img.complete) {
-                    setOrientation();
-                }
-            });
+        // Reset to collapsed state
+        if (gridWrapper) {
+            gridWrapper.classList.remove('is-expanded');
+            gridWrapper.classList.add('is-collapsed');
+        }
+        if (seeMoreBtn) {
+            seeMoreBtn.setAttribute('aria-expanded', 'false');
+            if (seeMoreText) seeMoreText.textContent = 'See more';
+            const icon = seeMoreBtn.querySelector('i');
+            if (icon) icon.className = 'fas fa-chevron-down';
         }
 
-        productDetail.hidden = false;
-        productCards.forEach(productCard => productCard.classList.remove('is-selected'));
+        images.forEach(function(fileName) {
+            const figure = document.createElement('figure');
+            figure.className = 'product-image-tile';
+
+            const img = document.createElement('img');
+            img.src = 'assets/Product-Images/' + folder + '/' + fileName;
+            img.alt = productType + ' item';
+            img.loading = 'lazy';
+
+            img.addEventListener('error', function() {
+                figure.remove();
+            });
+
+            figure.appendChild(img);
+            productImageGrid.appendChild(figure);
+        });
+
+        if (seeMoreWrapper) {
+            // If 3 or fewer images, hide see-more button as they all fit in row 1
+            seeMoreWrapper.style.display = (images.length <= 3) ? 'none' : 'flex';
+        }
+    }
+
+    function selectCard(card) {
+        productCards.forEach(c => c.classList.remove('is-selected'));
         card.classList.add('is-selected');
+        const productType = card.dataset.productType;
+        renderCategoryImages(productType);
     }
 
     productCards.forEach(card => {
         card.addEventListener('click', function() {
-            showProductDetails(card);
+            selectCard(card);
         });
 
         card.addEventListener('keydown', function(event) {
             if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
-                showProductDetails(card);
+                selectCard(card);
             }
         });
     });
+
+    if (seeMoreBtn) {
+        seeMoreBtn.addEventListener('click', function() {
+            const isExpanded = gridWrapper.classList.toggle('is-expanded');
+            gridWrapper.classList.toggle('is-collapsed', !isExpanded);
+            seeMoreBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+            if (seeMoreText) {
+                seeMoreText.textContent = isExpanded ? 'See less' : 'See more';
+            }
+            const icon = seeMoreBtn.querySelector('i');
+            if (icon) {
+                icon.className = isExpanded ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+            }
+
+            if (!isExpanded) {
+                const problemGrid = document.querySelector('.problem-grid');
+                if (problemGrid) {
+                    const headerOffset = 90; // offset for sticky navbar
+                    const elementPosition = problemGrid.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: 'smooth'
+                    });
+                }
+            }
+        });
+    }
+
+    // Activate the first card (Wearables) by default on load
+    if (productCards.length > 0) {
+        selectCard(productCards[0]);
+    }
 
     const observerOptions = {
         threshold: 0.12,
