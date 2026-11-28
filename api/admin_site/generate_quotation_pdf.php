@@ -348,9 +348,8 @@ body {
 <table class="meta-table" cellpadding="0" cellspacing="0">
     <tr>
         <td class="meta-left">
-            <div class="meta-line"><span class="meta-bold">To: </span>' . eq($quote['client_name']) . '</div>
-            <div class="meta-line"><span class="meta-bold">Contact Person: </span>' . eq($quote['contact_person'] ?? '') . '</div>
-            ' . (!empty($quote['address']) ? '<div class="meta-line"><span class="meta-bold">Address: </span>' . eq($quote['address']) . '</div>' : '') . '
+            <div class="meta-line"><span class="meta-bold">To: </span>' . eq($quote['client_name'] ?? '') . '</div>
+            <div class="meta-line"><span class="meta-bold">Address: </span>' . eq($quote['address'] ?? '') . '</div>
         </td>
         <td class="meta-right">
             <div class="meta-qnum">

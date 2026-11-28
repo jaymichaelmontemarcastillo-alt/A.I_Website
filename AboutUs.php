@@ -92,8 +92,8 @@ include 'includes/header.php';
             </div>
             <div class="impact-content reveal-init reveal-fade-in">
                 <p class="impact-text">
-                    We deliver custom corporate giveaways, printed materials, and curated gift packages designed to make a strong, lasting impression.<br><br>
-                    <span>High-quality prints, thoughtful packaging, and smooth, hassle-free coordination from concept to final delivery.</span>
+                    We take the hassle out of custom gifting and merchandise. From concept to final delivery, we handle the printing, packaging, and supplier coordination so you get high-quality corporate giveaways and curated gift packages—without the stress.<br><br>
+                  <!--  <span>We work closely with you to understand your needs, recommend the right materials, and manage the entire production process. Whether it’s a small batch of personalized items or larger-scale corporate needs, our goal is to make custom gifting simple, reliable, and stress-free.</span> -->
                 </p>
             </div>
         </div>
@@ -105,16 +105,13 @@ include 'includes/header.php';
             <div class="inquiry-text-col reveal-init reveal-fade-in-left">
                 <h3 style="white-space: nowrap;">Why Choose Us?</h3>
                 <p class="cta-subtitle" style="text-align: left; margin-bottom: 20px;">
-                    <i class="fas fa-check-circle" style="color: var(--accent);"></i> <strong>Time-Saving Solutions:</strong> Skip back-and-forth negotiations with multiple suppliers.
+                    <i class="fas fa-check-circle" style="color: var(--accent);"></i> <strong>Let us save you time:</strong> Skip the hassle of dealing with multiple suppliers—we handle everything from design to final delivery under one roof.
                 </p>
                 <p class="cta-subtitle" style="text-align: left; margin-bottom: 20px;">
-                    <i class="fas fa-check-circle" style="color: var(--accent);"></i> <strong>Custom Merchandise:</strong> Personalized corporate gifts, stationery, mugs, tumblers, and apparel.
+                    <i class="fas fa-check-circle" style="color: var(--accent);"></i> <strong>Let us bring your vision to life:</strong> Share your budget and ideas, and we’ll source and craft custom corporate gifts, stationery, apparel, and merchandise tailored to your brand.
                 </p>
                 <p class="cta-subtitle" style="text-align: left; margin-bottom: 20px;">
-                    <i class="fas fa-check-circle" style="color: var(--accent);"></i> <strong>Curated Gift Sets:</strong> Ready-to-give themed bundles tailored for every occasion.
-                </p>
-                <p class="cta-subtitle" style="text-align: left; margin-bottom: 20px;">
-                    <i class="fas fa-check-circle" style="color: var(--accent);"></i> <strong>Custom Sourcing:</strong> Tailored to your exact concept & budget.
+                    <i class="fas fa-check-circle" style="color: var(--accent);"></i> <strong>Let us deliver ready-to-give results:</strong> Receive fully assembled, beautifully packaged gift bundles designed to impress your clients or team right out of the box.
                 </p>
             </div>
             <div class="inquiry-form-col reveal-init reveal-fade-in-right">

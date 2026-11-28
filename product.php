@@ -148,27 +148,419 @@ include 'includes/header.php';
     padding: 20px 15px;
   }
 }
+
+/* ========== WIZARD NAVIGATION (Matching Giftbundles) ========== */
+#merch-page {
+  min-height: calc(100vh - 75px);
+}
+
+#merch-page .hero {
+  min-height: calc(100vh - 75px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wizard-step {
+  display: none;
+}
+
+.wizard-step.active {
+  display: block;
+  animation: fadeIn 0.6s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ================= PREVIOUS WORKS GALLERY ================= */
+#merch-page .reference-collage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--collage-gap, 12px);
+  max-width: 920px;
+  margin: 35px auto 0;
+  width: 100%;
+  box-sizing: border-box;
+  --collage-gap: 12px;
+}
+
+#merch-page .collage-top-group {
+  display: flex;
+  gap: var(--collage-gap, 12px);
+  width: 100%;
+  align-items: stretch;
+}
+
+#merch-page .collage-subgrid {
+  flex: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--collage-gap, 12px);
+  min-width: 0;
+}
+
+#merch-page .collage-side-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--collage-gap, 12px);
+  min-width: 0;
+}
+
+#merch-page .collage-item {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  line-height: 0;
+  width: 100%;
+}
+
+#merch-page .collage-item img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+#merch-page .collage-item:hover img {
+  transform: scale(1.03);
+  filter: brightness(1.06);
+}
+
+/* Aspect ratios for abstract grid alignment */
+#merch-page .aspect-landscape {
+  aspect-ratio: 4 / 3;
+}
+
+#merch-page .aspect-portrait {
+  aspect-ratio: 3 / 4;
+}
+
+/* Large wide item spanning beneath Columns 1 & 2 below Tumblers */
+#merch-page .collage-wide {
+  width: calc((100% - var(--collage-gap, 12px)) * 2 / 3);
+  aspect-ratio: 2048 / 1539;
+}
+
+/* Col 3 Top Pair: Two slim stacked items matching a 4:3 landscape height */
+#merch-page .collage-pair {
+  aspect-ratio: 4 / 3;
+  display: flex;
+  flex-direction: column;
+  gap: var(--collage-gap, 12px);
+  width: 100%;
+}
+
+#merch-page .collage-pair .collage-item {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+/* Col 3 Tshirt: Fills Row 2 to Row 3 (matching Tumblers bottom) as full uncropped image */
+#merch-page .collage-tall {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: #ffffff;
+}
+
+#merch-page .collage-tall img {
+  object-fit: contain;
+  object-position: center;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+/* Tablet adjustments */
+@media (max-width: 768px) {
+  #merch-page .reference-collage {
+    --collage-gap: 8px;
+  }
+}
+
+/* Mobile adjustments */
+@media (max-width: 520px) {
+  #merch-page .reference-collage {
+    --collage-gap: 8px;
+  }
+  #merch-page .collage-top-group {
+    flex-direction: column;
+  }
+  #merch-page .collage-wide {
+    width: 100%;
+    aspect-ratio: 2048 / 1539;
+  }
+  #merch-page .collage-tall {
+    aspect-ratio: 3 / 4;
+    flex: none;
+  }
+  #merch-page .collage-tall img {
+    padding: 6px;
+  }
+  #merch-page .collage-item {
+    border-radius: 3px;
+  }
+}
+
+/* Navigation buttons (Back & Next) */
+.step-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 45px;
+}
+
+.btn-step-back {
+  font-family: "Poppins", sans-serif;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 34px;
+  border-radius: 50px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-decoration: none;
+}
+
+.top-step-back-bar {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 25px;
+}
+
+.top-step-back-btn {
+  padding: 8px 18px;
+  border-radius: 50px;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.25s ease;
+  font-family: "Poppins", sans-serif;
+  font-weight: 500;
+}
+
+/* Light / White background sections (What We Offer #frame-2 & How It Works #frame-4) */
+#frame-2 .btn-step-back,
+#frame-4 .btn-step-back {
+  background: #f0f2f5;
+  color: var(--primary, #0c2340);
+  border: 1.5px solid rgba(12, 35, 64, 0.25);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+#frame-2 .btn-step-back:hover,
+#frame-4 .btn-step-back:hover {
+  background: #e2e6eb;
+  color: var(--primary, #0c2340);
+  border-color: var(--primary, #0c2340);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(12, 35, 64, 0.12);
+}
+
+#frame-2 .top-step-back-btn,
+#frame-4 .top-step-back-btn {
+  background: transparent;
+  color: var(--primary, #0c2340);
+  border: none;
+  padding: 6px 0;
+  box-shadow: none;
+  outline: none;
+}
+
+#frame-2 .top-step-back-btn:hover,
+#frame-4 .top-step-back-btn:hover {
+  background: transparent;
+  color: var(--accent, #f4ba31);
+  border: none;
+  transform: translateX(-4px);
+  box-shadow: none;
+}
+
+#frame-2 .top-step-back-btn:focus,
+#frame-2 .top-step-back-btn:active,
+#frame-4 .top-step-back-btn:focus,
+#frame-4 .top-step-back-btn:active {
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+#frame-2 .top-step-back-btn:focus-visible,
+#frame-4 .top-step-back-btn:focus-visible {
+  outline: 2px solid var(--primary, #0c2340);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Dark blue background sections (Previous Works #frame-3 & Final Section #frame-5) */
+#frame-3 .btn-step-back,
+#frame-5 .btn-step-back {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+}
+
+#frame-3 .btn-step-back:hover,
+#frame-5 .btn-step-back:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: #ffffff;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+#frame-3 .top-step-back-btn,
+#frame-5 .top-step-back-btn {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.9);
+  border: none;
+  padding: 6px 0;
+  box-shadow: none;
+  outline: none;
+}
+
+#frame-3 .top-step-back-btn:hover,
+#frame-5 .top-step-back-btn:hover {
+  background: transparent;
+  color: var(--accent, #f4ba31);
+  border: none;
+  transform: translateX(-4px);
+  box-shadow: none;
+}
+
+#frame-3 .top-step-back-btn:focus,
+#frame-3 .top-step-back-btn:active,
+#frame-5 .top-step-back-btn:focus,
+#frame-5 .top-step-back-btn:active {
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+#frame-3 .top-step-back-btn:focus-visible,
+#frame-5 .top-step-back-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Frame 5: Full-height all-blue section with hero-matching typography */
+#merch-page #frame-5 {
+  position: relative;
+  min-height: calc(100vh - 75px);
+  background: var(--primary, #0a2a44) !important;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 80px 20px;
+  box-sizing: border-box;
+}
+
+#merch-page #frame-5:not(.active) {
+  display: none !important;
+}
+
+#merch-page #frame-5 h2 {
+  font-family: "TNRM", "Georgia", serif !important;
+  font-size: clamp(2.2rem, 5vw, 3.5rem) !important;
+  font-weight: 400 !important;
+  line-height: 1.12 !important;
+  color: #ffffff !important;
+  margin-bottom: 20px !important;
+  letter-spacing: -0.02em !important;
+  text-align: center;
+}
+
+/* Tiny top-left back button */
+.frame5-back-btn {
+  position: absolute;
+  top: 30px;
+  left: 35px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.9);
+  border: none;
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.25s ease;
+  font-family: "Poppins", sans-serif;
+  text-decoration: none;
+  z-index: 10;
+  outline: none;
+  box-shadow: none;
+}
+
+.frame5-back-btn:hover {
+  background: transparent;
+  color: var(--accent, #f4ba31);
+  border: none;
+  transform: translateX(-4px);
+  box-shadow: none;
+}
+
+.frame5-back-btn:focus,
+.frame5-back-btn:active {
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.frame5-back-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (max-width: 600px) {
+  .frame5-back-btn {
+    top: 20px;
+    left: 20px;
+    font-size: 13px;
+  }
+}
 </style>
 
 <main id="merch-page">
 
     <!-- FRAME 1: HERO -->
-    <section class="hero">
+    <section class="hero" id="frame-1">
         <div class="hero-inner">
-            <h2 class="reveal-init reveal-fade-in-up reveal-delay-1">Custom <span class="gw-font" style="font-size: 1.55em;">Merchandise</span></h2>
+            <h2 class="reveal-init reveal-fade-in-up reveal-delay-1">Custom Merchandise</h2>
             
-            <p class="hero-sub reveal-init reveal-fade-in-up reveal-delay-2 tnrm">Made for Your Purpose</p>
+            <p class="hero-tagline reveal-init reveal-fade-in-up reveal-delay-2 gw-font">Made for your purpose.</p>
+            <p class="hero-sub reveal-init reveal-fade-in-up reveal-delay-2">Turn your idea into something tangible</p>
 
             <div class="hero-buttons reveal-init reveal-fade-in-up reveal-delay-3">
-                <a href="index.php#inquiry-section" id="start-order-btn" class="btn btn-secondary btn-highlight">Start Your Custom Order</a>
+                <button type="button" onclick="goToStep(2)" id="start-order-btn" class="btn btn-secondary btn-highlight">Explore Items</button>
             </div>
         </div>
     </section>
 
 
     <!-- FRAME 2: WHAT WE OFFER -->
-    <section class="section problem">
+    <section class="section problem wizard-step" id="frame-2">
         <div class="container">
+            <div class="top-step-back-bar reveal-init reveal-fade-in-up">
+                <button type="button" class="top-step-back-btn" onclick="goToStep(1)">
+                    <i class="fas fa-arrow-left"></i> Back to Main
+                </button>
+            </div>
             <div class="section-head reveal-init reveal-fade-in-up">
                 <h2>What We Offer</h2>
             </div>
@@ -206,9 +598,92 @@ include 'includes/header.php';
                 </div>
             </div>
 
+            <div class="step-nav-row reveal-init reveal-fade-in-up">
+                <button type="button" class="btn btn-secondary btn-highlight" onclick="goToStep(3)">
+                    See Our Previous Work <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
         </div>
     </section>
 
+    <!-- FRAME 3: PREVIOUS WORK / ABSTRACT IMAGES -->
+    <section class="section gallery-section wizard-step" id="frame-3">
+        <div class="container">
+            <div class="top-step-back-bar reveal-init reveal-fade-in-up">
+                <button type="button" class="top-step-back-btn" onclick="goToStep(2)">
+                    <i class="fas fa-arrow-left"></i> Back to What We Offer
+                </button>
+            </div>
+            <div class="section-head light reveal-init reveal-fade-in-up">
+                <h2 style="margin-bottom: 15px;">A Look at What We've Made</h2>
+                <div class="impact-content reveal-init reveal-fade-in">
+                   <p class="impact-text">A few of our previous works, made for different needs, occasions, and ideas.</p>
+                </div>
+            </div>
+            <div class="reference-collage reveal-init reveal-fade-in-up">
+                <!-- TOP GROUP: 3 COLUMNS (Rows 1 to 3) -->
+                <div class="collage-top-group">
+                    <!-- Left: 2-Column Subgrid (Cols 1 & 2) -->
+                    <div class="collage-subgrid">
+                        <!-- Row 1: Winnie the Pooh mug & wooden coaster -->
+                        <div class="collage-item aspect-landscape">
+                            <img src="assets/Product-Images/previous_work/IMG_2546.jpg" alt="Laser-engraved wooden coaster and ceramic mug set" loading="lazy">
+                        </div>
+                        <!-- Row 1: Jute tote bags -->
+                        <div class="collage-item aspect-landscape">
+                            <img src="assets/Product-Images/previous_work/c5a0303f-8579-43b8-9e59-d452500a2af5(1).jpg" alt="Personalized eco-friendly burlap tote bags" loading="lazy">
+                        </div>
+
+                        <!-- Row 2: 5K finisher medals -->
+                        <div class="collage-item aspect-portrait">
+                            <img src="assets/Product-Images/previous_work/Copy of e895e683-50e0-4f58-938a-2a3224faa930.jpg" alt="Custom 5K finisher medals with printed ribbons" loading="lazy">
+                        </div>
+                        <!-- Row 2: Enamel lapel pins in presentation boxes -->
+                        <div class="collage-item aspect-portrait">
+                            <img src="assets/Product-Images/previous_work/IMG_1946.jpg" alt="Custom enamel lapel pins in presentation gift boxes" loading="lazy">
+                        </div>
+
+                        <!-- Row 3: Round wood coasters -->
+                        <div class="collage-item aspect-landscape">
+                            <img src="assets/Product-Images/previous_work/IMG_5272.jpg" alt="Laser-engraved round wood coasters set" loading="lazy">
+                        </div>
+                        <!-- Row 3: Thermal tumblers in individual gift boxes -->
+                        <div class="collage-item aspect-landscape">
+                            <img src="assets/Product-Images/previous_work/IMG_3207.jpg" alt="Custom thermal tumblers in individual gift boxes" loading="lazy">
+                        </div>
+                    </div>
+
+                    <!-- Right: Side Column (Col 3) -->
+                    <div class="collage-side-group">
+                        <!-- Row 1: Stacked keychains & wristbands matching the landscape height -->
+                        <div class="collage-pair">
+                            <div class="collage-item">
+                                <img src="assets/Product-Images/previous_work/b0be3422-6416-40c1-a803-4125137e3629.jpg" alt="Personalized embossed leather keychains" loading="lazy">
+                            </div>
+                            <div class="collage-item">
+                                <img src="assets/Product-Images/previous_work/c3d7bc46-07e3-4b5a-b8c3-c8c2dbecbac4.jpg" alt="Custom branded silicone event wristbands" loading="lazy">
+                            </div>
+                        </div>
+                        <!-- Rows 2 & 3: Athletic polo shirt with event printing filling Rows 2 to 3 -->
+                        <div class="collage-item collage-tall">
+                            <img src="assets/Product-Images/previous_work/IMG_1356.jpg" alt="Custom athletic polo shirt with event printing" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BOTTOM ROW: Wide Image spanning Columns 1 & 2 below Tumblers -->
+                <div class="collage-item collage-wide">
+                    <img src="assets/Product-Images/previous_work/fbae01bb-2195-4ef1-8e75-bc2e1a95befb.jpg" alt="Custom printed kitchen textiles in kraft paper sleeves" loading="lazy">
+                </div>
+            </div>
+
+            <div class="step-nav-row reveal-init reveal-fade-in-up">
+                <button type="button" class="btn btn-secondary btn-highlight" onclick="goToStep(4)">
+                    How It Works <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
     <!-- FRAME 3: CHOOSE WHAT YOU NEED 
     <section id="choose-need" class="section solution">
         <div class="container">
@@ -242,8 +717,13 @@ include 'includes/header.php';
     </section>
 -->
     <!-- FRAME 4: HOW IT WORKS -->
-    <section class="section steps">
+    <section class="section steps wizard-step" id="frame-4">
         <div class="container">
+            <div class="top-step-back-bar reveal-init reveal-fade-in-up">
+                <button type="button" class="top-step-back-btn" onclick="goToStep(3)">
+                    <i class="fas fa-arrow-left"></i> Back to Previous Work
+                </button>
+            </div>
             <div class="section-head reveal-init reveal-fade-in-up">        
                 <h2>How It Works</h2>
             </div>
@@ -292,24 +772,35 @@ include 'includes/header.php';
                     </div>
                 </div>
             </div>
+            <div class="step-nav-row reveal-init reveal-fade-in-up">
+                <button type="button" class="btn btn-secondary btn-highlight" onclick="goToStep(5)">
+                    Start Your Custom Order <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
         </div>
     </section>
 
+    <!-- FRAME 5: FINAL SECTION -->
+    <section class="section impact wizard-step" id="frame-5">
+        <!-- Tiny top-left back button -->
+        <button type="button" class="frame5-back-btn" onclick="goToStep(4)">
+            <i class="fas fa-arrow-left"></i> Back to How It Works
+        </button>
 
-
-    <!-- FRAME 6: NOT SURE 
-    <section class="section impact" style="text-align: center; padding: 120px 20px;">
-        <div class="container reveal-init reveal-fade-in-up">
-            <h2 class="tnrm" style="font-size: 2.5rem; margin-bottom: 20px;">Not sure what would work for you?</h2>
-            <p class="impact-text" style="font-size: 1.1rem; margin-bottom: 35px;">
-                You don't have to figure it all out yourself. Tell us your budget, quantity, and purpose—we'll help you find the right option.
-            </p>
-            <a href="https://www.facebook.com/profile.php?id=61572947390035" target="_blank" rel="noopener" class="btn btn-secondary btn-highlight">
-                <i class="fab fa-facebook"></i> Visit our fb page
-            </a>
+        <div class="container reveal-init reveal-fade-in-up" style="max-width: 900px; width: 100%;">
+            <div style="text-align: center;">
+                <h2>Not sure what would work for you?</h2>
+                <p class="impact-text" style="font-size: 1.15rem; color: rgba(255, 255, 255, 0.85); margin: 0 auto 35px; max-width: 650px; line-height: 1.7;">
+                    You don't have to figure it all out yourself. Tell us your budget, quantity, and purpose—we'll help you find the right option.
+                </p>
+                <div style="text-align: center; margin-top: 15px;">
+                    <a href="https://www.facebook.com/profile.php?id=61572947390035" target="_blank" rel="noopener" class="btn btn-secondary btn-highlight">
+                        <i class="fab fa-facebook"></i> Visit our fb page
+                    </a>
+                </div>
+            </div>
         </div>
     </section>
--->
 </main>
 
 <?php
@@ -359,22 +850,32 @@ document.addEventListener('DOMContentLoaded', function() {
         'Essentials': 'print&branding'
     };
 
+    let isSeeMoreSaved = false;
+
+    function applySeeMoreState(expanded) {
+        if (gridWrapper) {
+            gridWrapper.classList.toggle('is-expanded', expanded);
+            gridWrapper.classList.toggle('is-collapsed', !expanded);
+        }
+        if (seeMoreBtn) {
+            seeMoreBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            if (seeMoreText) {
+                seeMoreText.textContent = expanded ? 'See less' : 'See more';
+            }
+            const icon = seeMoreBtn.querySelector('i');
+            if (icon) {
+                icon.className = expanded ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+            }
+        }
+    }
+
     function renderCategoryImages(productType) {
         const folder = categoryFolders[productType] || productType.toLowerCase().replace(' & ', '&').replace(' ', '');
         const images = productImages[productType] || [];
         productImageGrid.innerHTML = '';
 
-        // Reset to collapsed state
-        if (gridWrapper) {
-            gridWrapper.classList.remove('is-expanded');
-            gridWrapper.classList.add('is-collapsed');
-        }
-        if (seeMoreBtn) {
-            seeMoreBtn.setAttribute('aria-expanded', 'false');
-            if (seeMoreText) seeMoreText.textContent = 'See more';
-            const icon = seeMoreBtn.querySelector('i');
-            if (icon) icon.className = 'fas fa-chevron-down';
-        }
+        // Maintain saved expand / collapse state across category changes
+        applySeeMoreState(isSeeMoreSaved);
 
         images.forEach(function(fileName) {
             const figure = document.createElement('figure');
@@ -421,18 +922,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (seeMoreBtn) {
         seeMoreBtn.addEventListener('click', function() {
-            const isExpanded = gridWrapper.classList.toggle('is-expanded');
-            gridWrapper.classList.toggle('is-collapsed', !isExpanded);
-            seeMoreBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
-            if (seeMoreText) {
-                seeMoreText.textContent = isExpanded ? 'See less' : 'See more';
-            }
-            const icon = seeMoreBtn.querySelector('i');
-            if (icon) {
-                icon.className = isExpanded ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
-            }
+            isSeeMoreSaved = !isSeeMoreSaved;
+            applySeeMoreState(isSeeMoreSaved);
 
-            if (!isExpanded) {
+            if (!isSeeMoreSaved) {
                 const problemGrid = document.querySelector('.problem-grid');
                 if (problemGrid) {
                     const headerOffset = 90; // offset for sticky navbar
@@ -470,7 +963,34 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.reveal-init').forEach(element => {
         revealObserver.observe(element);
     });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialStep = parseInt(urlParams.get('step'), 10);
+    if (initialStep && initialStep >= 1 && initialStep <= 5) {
+        goToStep(initialStep);
+    }
 });
+
+function goToStep(step) {
+    const hero = document.getElementById('frame-1');
+    if (hero) {
+        hero.style.display = (step === 1) ? 'flex' : 'none';
+    }
+
+    document.querySelectorAll('.wizard-step').forEach(section => {
+        section.classList.remove('active');
+    });
+
+    if (step > 1) {
+        const target = document.getElementById('frame-' + step);
+        if (target) {
+            target.classList.add('active');
+            target.querySelectorAll('.reveal-init').forEach(el => el.classList.add('revealed'));
+        }
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 </script>
 
 <?php include 'includes/footer.php'; ?>

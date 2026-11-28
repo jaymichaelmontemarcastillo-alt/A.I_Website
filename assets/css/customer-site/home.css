@@ -252,6 +252,22 @@ body {
   margin: 0 auto 32px;
 }
 
+#merch-page .hero-tagline {
+  font-size: clamp(3rem, 9vw, 6rem);
+  font-family: "GWbently", serif;
+  color: var(--accent);
+  margin-bottom: 8px;
+  line-height: 1.1;
+}
+
+#merch-page .hero-sub {
+  margin-bottom: 14px;
+}
+
+#merch-page .hero-buttons {
+  padding-top: 10px;
+}
+
 .hero-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -1063,6 +1079,10 @@ body {
     font-size: clamp(2.2rem, 5vw, 3rem);
   }
 
+  #merch-page .hero-tagline {
+    font-size: clamp(3.2rem, 7vw, 4.5rem);
+  }
+
   .hero-gallery {
     grid-template-columns: repeat(2, 1fr);
     border-radius: 0;
@@ -1180,6 +1200,10 @@ body {
 
   .hero-sub {
     font-size: 15px;
+  }
+
+  #merch-page .hero-tagline {
+    font-size: 2.6rem;
   }
 
   .hero-gallery {

@@ -590,12 +590,12 @@ class QuotationManager {
 
   _populateEditModal(quotation, items) {
     this._clearModalFields();
+    this._editingContactPerson = quotation.contact_person || "";
 
     const sub = document.getElementById("qeQuoteNumber");
     if (sub) sub.textContent = quotation.quote_number || "New Quotation";
 
     this._setVal("qeClientName", quotation.client_name || "");
-    this._setVal("qeContactPerson", quotation.contact_person || "");
     this._setVal("qeEmail", quotation.email || "");
     this._setVal("qePhone", quotation.phone || "");
     this._setVal("qeAddress", quotation.address || "");
@@ -619,9 +619,9 @@ class QuotationManager {
   }
 
   _clearModalFields() {
+    this._editingContactPerson = "";
     [
       "qeClientName",
-      "qeContactPerson",
       "qeEmail",
       "qePhone",
       "qeAddress",
@@ -1014,7 +1014,9 @@ class QuotationManager {
         document.getElementById("qeClientName")?.value || ""
       ).trim(),
       contact_person: (
-        document.getElementById("qeContactPerson")?.value || ""
+        document.getElementById("qeContactPerson")?.value ||
+        this._editingContactPerson ||
+        ""
       ).trim(),
       email: (document.getElementById("qeEmail")?.value || "").trim(),
       phone: (document.getElementById("qePhone")?.value || "").trim(),
@@ -1655,11 +1657,11 @@ class QuotationManager {
     this.currentDownloadId = id;
     const modal = document.getElementById("QuotationDownloadModal");
     if (modal) {
-        modal.style.display = "flex";
-        modal.classList.add("show");
+      modal.style.display = "flex";
+      modal.classList.add("show");
     } else {
-        console.error("QuotationDownloadModal not found in DOM");
-        this.showNotification("Download modal could not be found.", "error");
+      console.error("QuotationDownloadModal not found in DOM");
+      this.showNotification("Download modal could not be found.", "error");
     }
   }
 
@@ -1667,19 +1669,19 @@ class QuotationManager {
     console.log("Executing download format:", format);
     const modal = document.getElementById("QuotationDownloadModal");
     if (modal) {
-        modal.style.cssText = "display: none !important;";
-        modal.classList.remove("show");
+      modal.style.cssText = "display: none !important;";
+      modal.classList.remove("show");
     }
 
     try {
-        if (format === 'pdf') {
-            await this.generatePDF(this.currentDownloadId);
-        } else if (format === 'docx') {
-            await this.generateDocx(this.currentDownloadId);
-        }
+      if (format === 'pdf') {
+        await this.generatePDF(this.currentDownloadId);
+      } else if (format === 'docx') {
+        await this.generateDocx(this.currentDownloadId);
+      }
     } catch (e) {
-        console.error("Error executing download:", e);
-        this.showNotification("An error occurred starting the download.", "error");
+      console.error("Error executing download:", e);
+      this.showNotification("An error occurred starting the download.", "error");
     }
   }
 
@@ -1689,13 +1691,13 @@ class QuotationManager {
       this.showNotification("Error: No quotation ID provided.", "error");
       return;
     }
-    
+
     // Create a temporary form to trigger standard download via POST
     const form = document.createElement("form");
     form.method = "POST";
     form.action = "../../api/admin_site/generate_quotation_docx.php";
     // Removed target="_blank" to download immediately in the same window
-    
+
     const input = document.createElement("input");
     input.type = "hidden";
     input.name = "id";
@@ -1705,7 +1707,7 @@ class QuotationManager {
     document.body.appendChild(form);
     form.submit();
     document.body.removeChild(form);
-    
+
     this.showNotification("DOCX download initiated!", "success");
   }
 

@@ -180,15 +180,10 @@ try {
         $noteNumber++;
     }
 
-    // ── Address line helper ────────────────────────────────────────────────────
-    $addressLine = !empty($quote['address'])
-        ? '<p><strong>Address:</strong> ' . eq($quote['address']) . '</p>'
-        : '';
-
     // Safe escaped vars for heredoc
-    $clientName     = eq($quote['client_name']);
-    $contactPerson  = eq($quote['contact_person'] ?? '');
-    $quoteNumber    = eq($quote['quote_number']);
+    $clientName     = eq($quote['client_name'] ?? '');
+    $address        = eq($quote['address'] ?? '');
+    $quoteNumber    = eq($quote['quote_number'] ?? '');
     $adminNameEsc   = eq($adminName);
 
     // ── HTML document ──────────────────────────────────────────────────────────
@@ -311,8 +306,7 @@ p { margin-bottom: 3pt; }
   <tr>
     <td style="width:55%;">
       <p><strong>To:</strong> {$clientName}</p>
-      <p><strong>Contact Person:</strong> {$contactPerson}</p>
-      {$addressLine}
+      <p><strong>Address:</strong> {$address}</p>
     </td>
     <td style="width:45%; text-align:right;">
       <p>Quotation Number: <strong>{$quoteNumber}</strong></p>
