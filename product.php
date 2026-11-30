@@ -149,16 +149,110 @@ include 'includes/header.php';
   }
 }
 
-/* ========== WIZARD NAVIGATION (Matching Giftbundles) ========== */
+/* ========== HERO SECTION (Matched Height Limit to Gift Bundles Hero) ========== */
 #merch-page {
-  min-height: calc(100vh - 75px);
+  min-height: 0;
 }
 
 #merch-page .hero {
-  min-height: calc(100vh - 75px);
+  min-height: 0;
+  max-height: 640px;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: clamp(76px, 10vw, 128px) 20px;
+  box-sizing: border-box;
+  text-align: center;
+  background: linear-gradient(135deg, #0a2a44 0%, #1a4a6e 100%);
+}
+
+#merch-page .hero-inner {
+  max-width: min(92vw, 1280px);
+  width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 1. Main Heading: Custom Merchandise */
+#merch-page .hero h2 {
+  font-family: "TNRM", "Georgia", serif;
+  font-size: clamp(40px, 6.2vw, 72px);
+  font-weight: 400;
+  line-height: 1.08;
+  color: #ffffff;
+  margin: 0 0 14px 0;
+  letter-spacing: -0.02em;
+}
+
+/* 2. Decorative Subtitle: Made for your purpose. */
+#merch-page .hero-tagline {
+  font-family: "GWbently", Georgia, serif;
+  font-size: clamp(54px, 8.6vw, 110px);
+  font-weight: 400;
+  font-style: normal;
+  color: var(--accent, #f4ba31);
+  margin: 0 0 18px 0;
+  line-height: 0.98;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* 3. Supporting Text: Turn your idea into something tangible */
+#merch-page .hero-sub {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(15px, 2vw, 19px);
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.86);
+  max-width: 720px;
+  margin: 0 auto 30px;
+}
+
+/* 4. CTA Button Group & Button: Explore Items */
+#merch-page .hero-buttons {
+  display: flex;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+}
+
+#merch-page #start-order-btn {
+  min-height: 48px;
+  font-size: 14px;
+  padding: 13px 28px;
+  min-width: 180px;
+  border-radius: 999px;
+}
+
+@media (max-width: 768px) {
+  #merch-page .hero {
+    min-height: 0;
+    max-height: none;
+    padding: clamp(56px, 8vw, 88px) 16px;
+  }
+  #merch-page .hero-buttons .btn {
+    width: 100%;
+    max-width: 300px;
+  }
+}
+
+@media (max-width: 480px) {
+  #merch-page .hero {
+    min-height: 0;
+    padding: 52px 14px 60px;
+  }
+  #merch-page .hero h2 {
+    font-size: clamp(32px, 8vw, 40px);
+  }
+  #merch-page .hero-tagline {
+    font-size: clamp(44px, 11vw, 56px);
+  }
+  #merch-page .hero-sub {
+    font-size: 15px;
+  }
 }
 
 .wizard-step {
@@ -175,45 +269,56 @@ include 'includes/header.php';
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ================= PREVIOUS WORKS GALLERY ================= */
+/* ================= PREVIOUS WORK SECTION SPACING & GALLERY COMPOSITIONS ================= */
+#merch-page #frame-3.gallery-section {
+  padding: 28px 0 64px;
+}
+
+#merch-page #frame-3 .top-step-back-bar {
+  margin-bottom: 12px;
+}
+
+#merch-page #frame-3 .section-head {
+  margin-bottom: 20px;
+}
+
 #merch-page .reference-collage {
   display: flex;
   flex-direction: column;
-  gap: var(--collage-gap, 12px);
-  max-width: 920px;
-  margin: 35px auto 0;
+  gap: var(--collage-gap, 14px);
+  max-width: 960px;
+  margin: 24px auto 0;
   width: 100%;
   box-sizing: border-box;
-  --collage-gap: 12px;
+  --collage-gap: 14px;
 }
 
-#merch-page .collage-top-group {
-  display: flex;
-  gap: var(--collage-gap, 12px);
-  width: 100%;
-  align-items: stretch;
-}
-
-#merch-page .collage-subgrid {
-  flex: 2;
+#merch-page .collage-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--collage-gap, 12px);
+  gap: var(--collage-gap, 14px);
+  width: 100%;
   min-width: 0;
 }
 
-#merch-page .collage-side-group {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--collage-gap, 12px);
-  min-width: 0;
+/* Row 1 (Top): 4 small equal-size tiles */
+#merch-page .collage-row-sm {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Row 2 (Middle): 3 medium equal-size landscape tiles */
+#merch-page .collage-row-md {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Row 3 (Bottom): 3 larger equal-size tall portrait tiles */
+#merch-page .collage-row-lg {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 #merch-page .collage-item {
   position: relative;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 6px;
   background: rgba(255, 255, 255, 0.04);
   line-height: 0;
   width: 100%;
@@ -232,7 +337,7 @@ include 'includes/header.php';
   filter: brightness(1.06);
 }
 
-/* Aspect ratios for abstract grid alignment */
+/* Aspect ratios matching natural photo proportions */
 #merch-page .aspect-landscape {
   aspect-ratio: 4 / 3;
 }
@@ -241,70 +346,30 @@ include 'includes/header.php';
   aspect-ratio: 3 / 4;
 }
 
-/* Large wide item spanning beneath Columns 1 & 2 below Tumblers */
-#merch-page .collage-wide {
-  width: calc((100% - var(--collage-gap, 12px)) * 2 / 3);
-  aspect-ratio: 2048 / 1539;
-}
-
-/* Col 3 Top Pair: Two slim stacked items matching a 4:3 landscape height */
-#merch-page .collage-pair {
-  aspect-ratio: 4 / 3;
-  display: flex;
-  flex-direction: column;
-  gap: var(--collage-gap, 12px);
-  width: 100%;
-}
-
-#merch-page .collage-pair .collage-item {
-  flex: 1;
-  min-height: 0;
-  aspect-ratio: auto;
-}
-
-/* Col 3 Tshirt: Fills Row 2 to Row 3 (matching Tumblers bottom) as full uncropped image */
-#merch-page .collage-tall {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  background: #ffffff;
-}
-
-#merch-page .collage-tall img {
-  object-fit: contain;
-  object-position: center;
-  padding: 8px;
-  box-sizing: border-box;
-}
-
 /* Tablet adjustments */
 @media (max-width: 768px) {
+  #merch-page #frame-3.gallery-section {
+    padding: 20px 0 48px;
+  }
   #merch-page .reference-collage {
-    --collage-gap: 8px;
+    --collage-gap: 10px;
   }
 }
 
-/* Mobile adjustments */
-@media (max-width: 520px) {
+/* Mobile adjustments: preserve small-to-bigger progression & equal sizing per row */
+@media (max-width: 560px) {
   #merch-page .reference-collage {
-    --collage-gap: 8px;
+    --collage-gap: 10px;
   }
-  #merch-page .collage-top-group {
-    flex-direction: column;
+  #merch-page .collage-row-sm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  #merch-page .collage-wide {
-    width: 100%;
-    aspect-ratio: 2048 / 1539;
-  }
-  #merch-page .collage-tall {
-    aspect-ratio: 3 / 4;
-    flex: none;
-  }
-  #merch-page .collage-tall img {
-    padding: 6px;
+  #merch-page .collage-row-md,
+  #merch-page .collage-row-lg {
+    grid-template-columns: 1fr;
   }
   #merch-page .collage-item {
-    border-radius: 3px;
+    border-radius: 5px;
   }
 }
 
@@ -621,59 +686,46 @@ include 'includes/header.php';
                 </div>
             </div>
             <div class="reference-collage reveal-init reveal-fade-in-up">
-                <!-- TOP GROUP: 3 COLUMNS (Rows 1 to 3) -->
-                <div class="collage-top-group">
-                    <!-- Left: 2-Column Subgrid (Cols 1 & 2) -->
-                    <div class="collage-subgrid">
-                        <!-- Row 1: Winnie the Pooh mug & wooden coaster -->
-                        <div class="collage-item aspect-landscape">
-                            <img src="assets/Product-Images/previous_work/IMG_2546.jpg" alt="Laser-engraved wooden coaster and ceramic mug set" loading="lazy">
-                        </div>
-                        <!-- Row 1: Jute tote bags -->
-                        <div class="collage-item aspect-landscape">
-                            <img src="assets/Product-Images/previous_work/c5a0303f-8579-43b8-9e59-d452500a2af5(1).jpg" alt="Personalized eco-friendly burlap tote bags" loading="lazy">
-                        </div>
-
-                        <!-- Row 2: 5K finisher medals -->
-                        <div class="collage-item aspect-portrait">
-                            <img src="assets/Product-Images/previous_work/Copy of e895e683-50e0-4f58-938a-2a3224faa930.jpg" alt="Custom 5K finisher medals with printed ribbons" loading="lazy">
-                        </div>
-                        <!-- Row 2: Enamel lapel pins in presentation boxes -->
-                        <div class="collage-item aspect-portrait">
-                            <img src="assets/Product-Images/previous_work/IMG_1946.jpg" alt="Custom enamel lapel pins in presentation gift boxes" loading="lazy">
-                        </div>
-
-                        <!-- Row 3: Round wood coasters -->
-                        <div class="collage-item aspect-landscape">
-                            <img src="assets/Product-Images/previous_work/IMG_5272.jpg" alt="Laser-engraved round wood coasters set" loading="lazy">
-                        </div>
-                        <!-- Row 3: Thermal tumblers in individual gift boxes -->
-                        <div class="collage-item aspect-landscape">
-                            <img src="assets/Product-Images/previous_work/IMG_3207.jpg" alt="Custom thermal tumblers in individual gift boxes" loading="lazy">
-                        </div>
+                <!-- ROW 1 (Top - Smallest equal-size items: 4 across) -->
+                <div class="collage-row collage-row-sm">
+                    <div class="collage-item aspect-landscape">
+                        <img src="assets/Product-Images/previous_work/b0be3422-6416-40c1-a803-4125137e3629.jpg" alt="Personalized embossed leather keychains" loading="eager">
                     </div>
-
-                    <!-- Right: Side Column (Col 3) -->
-                    <div class="collage-side-group">
-                        <!-- Row 1: Stacked keychains & wristbands matching the landscape height -->
-                        <div class="collage-pair">
-                            <div class="collage-item">
-                                <img src="assets/Product-Images/previous_work/b0be3422-6416-40c1-a803-4125137e3629.jpg" alt="Personalized embossed leather keychains" loading="lazy">
-                            </div>
-                            <div class="collage-item">
-                                <img src="assets/Product-Images/previous_work/c3d7bc46-07e3-4b5a-b8c3-c8c2dbecbac4.jpg" alt="Custom branded silicone event wristbands" loading="lazy">
-                            </div>
-                        </div>
-                        <!-- Rows 2 & 3: Athletic polo shirt with event printing filling Rows 2 to 3 -->
-                        <div class="collage-item collage-tall">
-                            <img src="assets/Product-Images/previous_work/IMG_1356.jpg" alt="Custom athletic polo shirt with event printing" loading="lazy">
-                        </div>
+                    <div class="collage-item aspect-landscape">
+                        <img src="assets/Product-Images/previous_work/c3d7bc46-07e3-4b5a-b8c3-c8c2dbecbac4.jpg" alt="Custom branded silicone event wristbands" loading="eager">
+                    </div>
+                    <div class="collage-item aspect-landscape">
+                        <img src="assets/Product-Images/previous_work/IMG_5272.jpg" alt="Laser-engraved round wood coasters set" loading="eager">
+                    </div>
+                    <div class="collage-item aspect-landscape">
+                        <img src="assets/Product-Images/previous_work/fbae01bb-2195-4ef1-8e75-bc2e1a95befb.jpg" alt="Custom printed kitchen textiles in kraft paper sleeves" loading="eager">
                     </div>
                 </div>
 
-                <!-- BOTTOM ROW: Wide Image spanning Columns 1 & 2 below Tumblers -->
-                <div class="collage-item collage-wide">
-                    <img src="assets/Product-Images/previous_work/fbae01bb-2195-4ef1-8e75-bc2e1a95befb.jpg" alt="Custom printed kitchen textiles in kraft paper sleeves" loading="lazy">
+                <!-- ROW 2 (Middle - Medium equal-size landscape items: 3 across) -->
+                <div class="collage-row collage-row-md">
+                    <div class="collage-item aspect-landscape">
+                        <img src="assets/Product-Images/previous_work/IMG_2546.jpg" alt="Laser-engraved wooden coaster and ceramic mug set" loading="eager">
+                    </div>
+                    <div class="collage-item aspect-landscape">
+                        <img src="assets/Product-Images/previous_work/c5a0303f-8579-43b8-9e59-d452500a2af5(1).jpg" alt="Personalized eco-friendly burlap tote bags" loading="eager">
+                    </div>
+                    <div class="collage-item aspect-landscape">
+                        <img src="assets/Product-Images/previous_work/IMG_3207.jpg" alt="Custom thermal tumblers in individual gift boxes" loading="eager">
+                    </div>
+                </div>
+
+                <!-- ROW 3 (Bottom - Largest equal-size portrait showcase items: 3 across) -->
+                <div class="collage-row collage-row-lg">
+                    <div class="collage-item aspect-portrait">
+                        <img src="assets/Product-Images/previous_work/Copy of e895e683-50e0-4f58-938a-2a3224faa930.jpg" alt="Custom 5K finisher medals with printed ribbons" loading="eager">
+                    </div>
+                    <div class="collage-item aspect-portrait">
+                        <img src="assets/Product-Images/previous_work/IMG_1946.jpg" alt="Custom enamel lapel pins in presentation gift boxes" loading="eager">
+                    </div>
+                    <div class="collage-item aspect-portrait">
+                        <img src="assets/Product-Images/previous_work/IMG_1356.jpg" alt="Custom athletic polo shirt with event printing" loading="eager">
+                    </div>
                 </div>
             </div>
 
