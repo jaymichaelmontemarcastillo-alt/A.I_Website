@@ -157,81 +157,70 @@ if (!function_exists('getCustomMerchandiseCatalog')) {
 
 if (!function_exists('getReadyMadeGiftBundles')) {
     /**
-     * Fetches Ready-Made Gift Bundles from bundles_merchandise with safe defaults.
+     * Returns the 6 Ready-Made Gift Sets matching assets/images/Ready-Made-Gifts/
+     * with display name, unit price (PHP), description, and portrait photo path.
      */
     function getReadyMadeGiftBundles(string $baseDir = ''): array
     {
         $rootDir = dirname(__DIR__);
+
+        $catalog = [
+            [
+                'id' => 'rm-bamboo-executive',
+                'name' => 'Bamboo Mug & Executive Pen Set',
+                'price' => 899,
+                'description' => 'Bamboo insulated mug, leather cardholder, wooden multi-tool, and boxed bamboo pen.',
+                'image' => 'assets/images/Ready-Made-Gifts/img1.jfif',
+            ],
+            [
+                'id' => 'rm-leather-duo',
+                'name' => 'Leather Pouch & Cardholder Set',
+                'price' => 649,
+                'description' => 'Classic brown leather zip pouch and matching snap cardholder in a gift box.',
+                'image' => 'assets/images/Ready-Made-Gifts/img2.jfif',
+            ],
+            [
+                'id' => 'rm-wooden-clock',
+                'name' => 'Engraved Wooden Desk Clock Box',
+                'price' => 599,
+                'description' => 'Laser-engraved wooden desk clock nestled in kraft gift box packaging.',
+                'image' => 'assets/images/Ready-Made-Gifts/img3.jfif',
+            ],
+            [
+                'id' => 'rm-bamboo-stationery',
+                'name' => 'Bamboo Notebook, Pen & Keychain Set',
+                'price' => 549,
+                'description' => 'Bamboo hardcover notebook, matching pen, and round bamboo keychain in black box.',
+                'image' => 'assets/images/Ready-Made-Gifts/img4.jfif',
+            ],
+            [
+                'id' => 'rm-coffee-candle',
+                'name' => 'Coffee Press, Cork Mug & Candle Set',
+                'price' => 999,
+                'description' => 'Glass French press, matte black cork-base mug, and scented amber jar candle.',
+                'image' => 'assets/images/Ready-Made-Gifts/img5.jfif',
+            ],
+            [
+                'id' => 'rm-cork-coaster',
+                'name' => 'Cork Mug & Bamboo Coaster Set',
+                'price' => 499,
+                'description' => 'White ceramic cork-base mug paired with an engraved round bamboo coaster.',
+                'image' => 'assets/images/Ready-Made-Gifts/img6.jfif',
+            ],
+        ];
+
         $bundles = [];
-
-        try {
-            $configFile = $rootDir . '/connect/config.php';
-            if (file_exists($configFile)) {
-                require_once $configFile;
-                if (function_exists('getDBConnection')) {
-                    $pdo = getDBConnection();
-                    $stmt = $pdo->query("SELECT id, name, description, image_path FROM bundles_merchandise WHERE type = 'bundle' ORDER BY sort_order ASC, name ASC");
-                    $rows = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
-
-                    foreach ($rows as $row) {
-                        $relPath = ltrim(str_replace('\\', '/', (string)($row['image_path'] ?? '')), '/');
-                        $hasLocalImage = $relPath !== '' && file_exists($rootDir . '/' . $relPath);
-                        $bundles[] = [
-                            'id' => 'bundle-' . (int)$row['id'],
-                            'name' => $row['name'],
-                            'description' => $row['description'] ?: 'Curated ready-made gift set ready for your custom message and packaging.',
-                            'image' => $hasLocalImage ? ($baseDir . $relPath) : '',
-                            'has_photo' => $hasLocalImage,
-                            'category' => 'Ready-Made Gift Set',
-                            'price' => null,
-                        ];
-                    }
-                }
-            }
-        } catch (Throwable $e) {
-            error_log('getReadyMadeGiftBundles fallback: ' . $e->getMessage());
-        }
-
-        if (empty($bundles)) {
-            $defaults = [
-                [
-                    'id' => 'bundle-premium',
-                    'name' => 'Premium Collection Bundle',
-                    'description' => 'Our best-selling insulated tumbler, bamboo notebook, cap, and keepsake box set.',
-                    'image' => 'uploads/bundles/6a5adaf0f41ea.jpg',
-                ],
-                [
-                    'id' => 'bundle-holiday',
-                    'name' => 'Holiday Special Bundle',
-                    'description' => 'Curated bamboo drinkware, notebook, and eco-friendly keepsakes for festive gifting.',
-                    'image' => 'uploads/bundles/6a5adb0172eeb.jpg',
-                ],
-                [
-                    'id' => 'bundle-diy',
-                    'name' => 'Signature Event Gift Box',
-                    'description' => 'Ready-to-give boxed presentation with custom branded essentials and shredded filler.',
-                    'image' => 'uploads/bundles/6a5adb0a564e2.jpg',
-                ],
-                [
-                    'id' => 'bundle-business',
-                    'name' => 'Business Essentials Bundle',
-                    'description' => 'Artisanal coffee gift box paired with a ceramic mug and wooden lid presentation.',
-                    'image' => 'uploads/bundles/6a5adb2a70a98.jpg',
-                ],
+        foreach ($catalog as $item) {
+            $hasLocalImage = file_exists($rootDir . '/' . $item['image']);
+            $bundles[] = [
+                'id' => $item['id'],
+                'name' => $item['name'],
+                'description' => $item['description'],
+                'image' => $hasLocalImage ? ($baseDir . $item['image']) : '',
+                'has_photo' => $hasLocalImage,
+                'category' => 'Ready-Made Gift Set',
+                'price' => (float)$item['price'],
             ];
-
-            foreach ($defaults as $item) {
-                $hasLocalImage = file_exists($rootDir . '/' . $item['image']);
-                $bundles[] = [
-                    'id' => $item['id'],
-                    'name' => $item['name'],
-                    'description' => $item['description'],
-                    'image' => $hasLocalImage ? ($baseDir . $item['image']) : '',
-                    'has_photo' => $hasLocalImage,
-                    'category' => 'Ready-Made Gift Set',
-                    'price' => null,
-                ];
-            }
         }
 
         return $bundles;

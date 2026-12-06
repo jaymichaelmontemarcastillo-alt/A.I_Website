@@ -10,14 +10,27 @@ document.addEventListener("DOMContentLoaded", () => {
   const backToIntroBtn = document.getElementById("backToIntroBtn");
   const builderTitle = document.getElementById("gift-builder-title");
 
-  const readyMadeStepEl = document.querySelector("[data-ready-made-step]");
+  const stepOneNavLabel = document.getElementById("giftStepOneNavLabel");
+  const stepTwoNavLabel = document.getElementById("giftStepTwoNavLabel");
+  const stepOneTitle = document.getElementById("giftStepOneTitle");
+  const stepOneHelp = document.getElementById("giftStepOneHelp");
+  const stepOneContactFields = document.getElementById("giftStepOneContactFields");
+  const mobileWrap = document.getElementById("giftMobileWrap");
+  const mobileInput = document.getElementById("giftMobile");
+  const budgetSection = document.getElementById("giftBudgetSection");
+
+  const stepTwoTitle = document.getElementById("giftStepTwoTitle");
+  const stepTwoHelp = document.getElementById("giftStepTwoHelp");
+  const customCatalogWrap = document.getElementById("giftCustomCatalogWrap");
+  const customProductGrid = document.getElementById("giftProductGrid");
+  const readyCatalogWrap = document.getElementById("giftReadyCatalogWrap");
+
   const steps = Array.from(document.querySelectorAll("[data-gift-step]"));
   const progressSteps = Array.from(document.querySelectorAll("[data-progress-step]"));
   const progressFill = document.getElementById("giftProgressFill");
   const mobileStepSummary = document.getElementById("giftMobileStepSummary");
 
   const previousButton = document.querySelector("[data-previous-step]");
-  const readyMadeContinueBtn = document.querySelector("[data-ready-made-continue]");
   const nextButtons = Array.from(document.querySelectorAll("[data-next-step]"));
   const submitButton = document.getElementById("giftSubmitBtn");
   const submitStatus = document.getElementById("giftSubmitStatus");
@@ -26,6 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const emailInput = document.getElementById("giftEmail");
 
   const reviewCustomerReadonly = document.getElementById("giftReviewCustomerReadonly");
+  const reviewMobileWrap = document.getElementById("giftReviewMobileWrap");
   const reviewCustomerInputs = document.getElementById("giftReviewCustomerInputs");
   const reviewNameInput = document.getElementById("giftReviewNameInput");
   const reviewEmailInput = document.getElementById("giftReviewEmailInput");
@@ -33,10 +47,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const editItemsBtn = document.getElementById("giftEditItemsBtn");
 
   const budgetButtons = Array.from(document.querySelectorAll(".gift-budget-option"));
-  const readyBundleCards = Array.from(document.querySelectorAll(".gb-ready-card"));
   const categoryFilterButtons = Array.from(document.querySelectorAll("[data-category-filter]"));
   const productSearchInput = document.getElementById("giftProductSearch");
   const productCards = Array.from(document.querySelectorAll(".gift-product-card"));
+  const customProductCards = productCards.filter((card) => card.dataset.readyItem !== "true");
+  const readyProductCards = productCards.filter((card) => card.dataset.readyItem === "true");
   const catalogEmptyEl = document.getElementById("giftCatalogEmpty");
   const resetFilterBtn = document.getElementById("giftResetFilterBtn");
   const selectedSummaryText = document.getElementById("giftSelectedSummaryText");
@@ -65,10 +80,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const ALLOWED_MIME_TYPES = ["image/png", "image/jpeg", "application/pdf"];
   const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB per file
   const STEP_TITLES = {
-    1: "Step 1 of 4 — Your Details & Budget",
-    2: "Step 2 of 4 — Build Your Gift",
-    3: "Step 3 of 4 — Make It Personal",
-    4: "Step 4 of 4 — Review & Send",
+    custom: {
+      1: "Step 1 of 4 — Your Details & Budget",
+      2: "Step 2 of 4 — Build Your Gift",
+      3: "Step 3 of 4 — Make It Personal",
+      4: "Step 4 of 4 — Review & Send",
+    },
+    "ready-made": {
+      1: "Step 1 of 4 — Your Details",
+      2: "Step 2 of 4 — Ready-Made Gifts",
+      3: "Step 3 of 4 — Make It Personal",
+      4: "Step 4 of 4 — Review & Send",
+    },
   };
 
   const STORAGE_KEY = "ai_gift_builder_progress_v1";
@@ -77,8 +100,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let activeScreen = "hero"; // "hero" | "entry" | "builder"
   let flowMode = "custom"; // "custom" | "ready-made"
-  let currentView = 1; // 1 | 2 | 3 | 4 | "ready-made"
+  let currentView = 1; // 1 | 2 | 3 | 4
   let highestReachedStep = 1;
+  let highestReachedByMode = { custom: 1, "ready-made": 1 };
   let activeCategory = "All";
   let searchQuery = "";
   let isRestoringState = false;
@@ -86,10 +110,20 @@ document.addEventListener("DOMContentLoaded", () => {
   let idbWriteQueue = Promise.resolve();
 
   let selectedBudget = { range: "", collection: "" };
-  let selectedReadyBundle = null;
   let selectedPackaging = "";
-  const selectedItems = new Map();
+  const selectedCustomItems = new Map();
+  const selectedReadyItems = new Map();
   const uploadedFiles = [];
+
+  const getActiveSelectedMap = () =>
+    flowMode === "ready-made" ? selectedReadyItems : selectedCustomItems;
+
+  const formatPeso = (amount) =>
+    "₱" +
+    Number(amount || 0).toLocaleString("en-PH", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
 
   const openAttachmentsDB = () =>
     new Promise((resolve, reject) => {
@@ -202,12 +236,17 @@ document.addEventListener("DOMContentLoaded", () => {
         searchQuery,
         name: nameInput ? nameInput.value : "",
         email: emailInput ? emailInput.value : "",
+        mobile: mobileInput ? mobileInput.value : "",
         selectedBudget,
-        selectedReadyBundle,
-        selectedItems: Array.from(selectedItems.values()).map((item) => ({
+        selectedItems: Array.from(selectedCustomItems.values()).map((item) => ({
           id: item.id,
           quantity: item.quantity,
         })),
+        selectedReadyItems: Array.from(selectedReadyItems.values()).map((item) => ({
+          id: item.id,
+          quantity: item.quantity,
+        })),
+        highestReachedByMode,
         personalNames: personalNamesInput ? personalNamesInput.value : "",
         personalDesign: personalDesignInput ? personalDesignInput.value : "",
         personalMessage: personalMessageInput ? personalMessageInput.value : "",
@@ -254,15 +293,63 @@ document.addEventListener("DOMContentLoaded", () => {
     el.classList.add("is-entering");
   };
 
+  const applyFlowModeUI = (mode) => {
+    const isReady = mode === "ready-made";
+
+    if (builderTitle) {
+      builderTitle.textContent = isReady ? "Shop ready-made gifts" : "Build your own gift";
+    }
+    if (stepOneNavLabel) {
+      stepOneNavLabel.textContent = isReady ? "Your Details" : "Your Details & Budget";
+    }
+    if (stepTwoNavLabel) {
+      stepTwoNavLabel.textContent = isReady ? "Ready-Made Gifts" : "Build Your Gift";
+    }
+    if (stepOneTitle) {
+      stepOneTitle.textContent = isReady
+        ? "Tell us where to send your order"
+        : "What's your ideal gift budget?";
+    }
+    if (stepOneHelp) {
+      stepOneHelp.textContent = isReady
+        ? "Share your name, email, and mobile number so we can prepare your ready-made gift request."
+        : "Set a spending range that feels right, and we'll help you find the perfect gifts within it.";
+    }
+    if (mobileWrap) mobileWrap.hidden = !isReady;
+    if (mobileInput) mobileInput.required = isReady;
+    if (stepOneContactFields) stepOneContactFields.classList.toggle("is-three-col", isReady);
+    if (budgetSection) budgetSection.hidden = isReady;
+
+    if (stepTwoTitle) {
+      stepTwoTitle.textContent = isReady
+        ? "Choose your ready-made gifts."
+        : "Pick what goes inside.";
+    }
+    if (stepTwoHelp) {
+      stepTwoHelp.textContent = isReady
+        ? "Select from our curated gift sets below and adjust the quantity for each set."
+        : "Mix and match products, quantities, and gift combinations.";
+    }
+    if (customCatalogWrap) customCatalogWrap.hidden = isReady;
+    if (customProductGrid) customProductGrid.hidden = isReady;
+    if (readyCatalogWrap) readyCatalogWrap.hidden = !isReady;
+    if (catalogEmptyEl && isReady) catalogEmptyEl.hidden = true;
+
+    if (reviewMobileWrap) reviewMobileWrap.hidden = !isReady;
+    if (reviewCustomerReadonly) reviewCustomerReadonly.classList.toggle("is-three-col", isReady);
+    const summaryQtyRow = document.getElementById("giftSummaryQtyRow");
+    if (summaryQtyRow) summaryQtyRow.hidden = isReady;
+  };
+
   const openBuilder = (mode, targetView) => {
     activeScreen = "builder";
     flowMode = mode;
     intro.hidden = true;
     builder.hidden = false;
 
-    builderTitle.textContent =
-      mode === "ready-made" ? "Shop ready-made gifts" : "Build your own gift";
-
+    applyFlowModeUI(mode);
+    highestReachedStep = highestReachedByMode[mode] || 1;
+    syncSelectedTray();
     setView(targetView, true);
     window.scrollTo({ top: 0, behavior: "smooth" });
     builderTitle.focus({ preventScroll: true });
@@ -292,11 +379,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   entryModeButtons.forEach((btn) => {
     btn.addEventListener("click", (e) => {
-      if (btn.dataset.startMode === "ready-made" || btn.disabled) {
+      if (btn.disabled) {
         e.preventDefault();
         return;
       }
-      openBuilder("custom", 1);
+      const mode = btn.dataset.startMode === "ready-made" ? "ready-made" : "custom";
+      openBuilder(mode, 1);
     });
   });
 
@@ -305,10 +393,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const updateProgressUI = (view) => {
-    const numericStep = view === "ready-made" ? 2 : Number(view);
+    const numericStep = Number(view) || 1;
     if (numericStep > highestReachedStep) {
       highestReachedStep = numericStep;
     }
+    highestReachedByMode[flowMode] = Math.max(highestReachedByMode[flowMode] || 1, highestReachedStep);
 
     const fillPercentages = { 1: "0%", 2: "33.33%", 3: "66.66%", 4: "100%" };
     if (progressFill) {
@@ -318,10 +407,7 @@ document.addEventListener("DOMContentLoaded", () => {
     progressSteps.forEach((indicator) => {
       const stepNum = Number(indicator.dataset.progressStep);
       const isCurrent = stepNum === numericStep;
-      const isComplete =
-        flowMode === "ready-made"
-          ? stepNum < numericStep || (numericStep >= 3 && (stepNum === 1 || stepNum === 2))
-          : stepNum < numericStep;
+      const isComplete = stepNum < numericStep;
 
       indicator.classList.toggle("is-current", isCurrent);
       indicator.classList.toggle("is-complete", isComplete);
@@ -333,61 +419,49 @@ document.addEventListener("DOMContentLoaded", () => {
         indicator.removeAttribute("aria-current");
       }
 
-      const canJump =
-        isComplete ||
-        (flowMode === "custom" && stepNum <= highestReachedStep) ||
-        (flowMode === "ready-made" && (stepNum === 1 || stepNum === 2 || (selectedReadyBundle && stepNum <= highestReachedStep)));
+      const canJump = isComplete || stepNum <= highestReachedStep;
       indicator.disabled = !canJump || isCurrent;
     });
 
     if (mobileStepSummary) {
-      mobileStepSummary.textContent =
-        view === "ready-made"
-          ? "Ready-Made Gifts — Pick a Gift Set"
-          : STEP_TITLES[numericStep] || STEP_TITLES[1];
+      const titles = STEP_TITLES[flowMode] || STEP_TITLES.custom;
+      mobileStepSummary.textContent = titles[numericStep] || titles[1];
     }
   };
 
   const setView = (view, shouldAnimate = true) => {
-    currentView = view;
-
-    if (readyMadeStepEl) {
-      const isReadyView = view === "ready-made";
-      readyMadeStepEl.hidden = !isReadyView;
-      if (isReadyView && shouldAnimate) animateSection(readyMadeStepEl);
-    }
+    const stepNum = Math.max(1, Math.min(4, Number(view) || 1));
+    currentView = stepNum;
 
     steps.forEach((section) => {
-      const isActive = view !== "ready-made" && Number(section.dataset.giftStep) === Number(view);
+      const isActive = Number(section.dataset.giftStep) === stepNum;
       section.hidden = !isActive;
       section.classList.toggle("is-entering", false);
       if (isActive && shouldAnimate) animateSection(section);
     });
 
-    updateProgressUI(view);
+    updateProgressUI(stepNum);
 
     // Bottom navigation controls
     const actionsFooter = document.querySelector(".gift-builder-actions");
     if (actionsFooter) actionsFooter.hidden = false;
 
-    if (view === "ready-made") {
-      previousButton.hidden = false;
-      readyMadeContinueBtn.hidden = false;
-      nextButtons.forEach((btn) => (btn.hidden = true));
-    } else {
-      const stepNum = Number(view);
-      previousButton.hidden = stepNum === 1 && flowMode === "custom";
-      readyMadeContinueBtn.hidden = true;
-      nextButtons.forEach((btn) => {
-        btn.hidden = Number(btn.dataset.nextStep) !== stepNum + 1;
-      });
+    previousButton.hidden = stepNum === 1;
+    nextButtons.forEach((btn) => {
+      btn.hidden = Number(btn.dataset.nextStep) !== stepNum + 1;
+    });
+
+    if (stepNum === 2) {
+      if (flowMode === "custom") {
+        updateBudgetGuideBanner();
+        applyCatalogFilters();
+      } else if (catalogEmptyEl) {
+        catalogEmptyEl.hidden = true;
+      }
+      syncSelectedTray();
     }
 
-    if (view === 2) {
-      updateBudgetGuideBanner();
-    }
-
-    if (view === 4) {
+    if (stepNum === 4) {
       updateReview();
       if (submitStatus) {
         submitStatus.hidden = true;
@@ -411,12 +485,7 @@ document.addEventListener("DOMContentLoaded", () => {
   progressSteps.forEach((btn) => {
     btn.addEventListener("click", () => {
       if (btn.disabled) return;
-      const targetStep = Number(btn.dataset.progressStep);
-      if (flowMode === "ready-made" && targetStep === 2) {
-        setView("ready-made");
-      } else {
-        setView(targetStep);
-      }
+      setView(Number(btn.dataset.progressStep));
     });
   });
 
@@ -428,15 +497,18 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const validateEmailFormat = (val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+  const validateMobileFormat = (val) => val.replace(/\D/g, "").length >= 7;
 
   const validateStepOne = () => {
     let valid = true;
     const nameErrorEl = document.getElementById("giftNameError");
     const emailErrorEl = document.getElementById("giftEmailError");
+    const mobileErrorEl = document.getElementById("giftMobileError");
     const stepOneErrorEl = document.getElementById("giftStepOneError");
 
     const nameVal = nameInput.value.trim();
     const emailVal = emailInput.value.trim();
+    const mobileVal = mobileInput ? mobileInput.value.trim() : "";
 
     if (!nameVal) {
       setFieldError(nameInput, nameErrorEl, "Please enter your name.");
@@ -455,11 +527,25 @@ document.addEventListener("DOMContentLoaded", () => {
       setFieldError(emailInput, emailErrorEl, "");
     }
 
-    if (!selectedBudget.range) {
-      stepOneErrorEl.textContent = "Please choose one of the five budget ranges to continue.";
-      valid = false;
+    if (flowMode === "ready-made" && mobileInput) {
+      if (!mobileVal) {
+        setFieldError(mobileInput, mobileErrorEl, "Please enter your mobile number.");
+        valid = false;
+      } else if (!validateMobileFormat(mobileVal)) {
+        setFieldError(mobileInput, mobileErrorEl, "Please enter a valid mobile number.");
+        valid = false;
+      } else {
+        setFieldError(mobileInput, mobileErrorEl, "");
+      }
+      if (stepOneErrorEl) stepOneErrorEl.textContent = "";
     } else {
-      stepOneErrorEl.textContent = "";
+      if (mobileInput) setFieldError(mobileInput, mobileErrorEl, "");
+      if (!selectedBudget.range) {
+        stepOneErrorEl.textContent = "Please choose one of the five budget ranges to continue.";
+        valid = false;
+      } else {
+        stepOneErrorEl.textContent = "";
+      }
     }
 
     if (!valid) {
@@ -484,6 +570,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     saveProgress();
   });
+
+  if (mobileInput) {
+    mobileInput.addEventListener("input", () => {
+      const val = mobileInput.value.trim();
+      if (val && validateMobileFormat(val)) {
+        setFieldError(mobileInput, document.getElementById("giftMobileError"), "");
+      }
+      saveProgress();
+    });
+  }
 
   budgetButtons.forEach((button) => {
     button.addEventListener("click", () => {
@@ -511,40 +607,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
-  // ===== READY-MADE SELECTION =====
-  readyBundleCards.forEach((card) => {
-    card.addEventListener("click", () => {
-      selectedReadyBundle = {
-        id: card.dataset.readyBundleId,
-        name: card.dataset.readyBundleName,
-        description: card.dataset.readyBundleDesc,
-        image: card.dataset.readyBundleImage || "",
-      };
-      readyBundleCards.forEach((option) => {
-        option.setAttribute("aria-checked", String(option === card));
-      });
-      document.getElementById("giftReadyMadeError").textContent = "";
-      saveProgress();
-    });
-  });
-
-  if (readyMadeContinueBtn) {
-    readyMadeContinueBtn.addEventListener("click", () => {
-      if (!selectedReadyBundle) {
-        document.getElementById("giftReadyMadeError").textContent =
-          "Please select a ready-made gift bundle to continue.";
-        return;
-      }
-      setView(3);
-    });
-  }
-
   // ===== STEP 2: PRODUCT SELECTION, FILTERING & QUANTITIES =====
   const applyCatalogFilters = () => {
     let visibleCount = 0;
     const normalizedQuery = searchQuery.trim().toLowerCase();
 
-    productCards.forEach((card) => {
+    customProductCards.forEach((card) => {
       const cat = card.dataset.category || "";
       const name = (card.dataset.item || "").toLowerCase();
       const catLower = cat.toLowerCase();
@@ -559,7 +627,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (catalogEmptyEl) {
-      catalogEmptyEl.hidden = visibleCount > 0;
+      catalogEmptyEl.hidden = flowMode === "ready-made" || visibleCount > 0;
     }
   };
 
@@ -602,21 +670,29 @@ document.addEventListener("DOMContentLoaded", () => {
   const syncSelectedTray = () => {
     if (!selectedSummaryText || !selectedChipsContainer) return;
 
-    const totalItems = selectedItems.size;
+    const activeMap = getActiveSelectedMap();
+    const isReady = flowMode === "ready-made";
+    const totalItems = activeMap.size;
     let totalPieces = 0;
-    selectedItems.forEach((item) => {
+    let totalAmount = 0;
+    activeMap.forEach((item) => {
       totalPieces += item.quantity;
+      if (item.price !== null) totalAmount += item.price * item.quantity;
     });
 
     if (totalItems === 0) {
-      selectedSummaryText.textContent =
-        "No items selected yet — choose one or more products below.";
+      selectedSummaryText.textContent = isReady
+        ? "No ready-made gift sets selected yet — choose one or more sets below."
+        : "No items selected yet — choose one or more products below.";
       selectedChipsContainer.innerHTML = "";
       return;
     }
 
-    selectedSummaryText.textContent = `${totalItems} item${totalItems > 1 ? "s" : ""} selected · ${totalPieces} pc${totalPieces > 1 ? "s" : ""} per gift set`;
-    selectedChipsContainer.innerHTML = Array.from(selectedItems.values())
+    selectedSummaryText.textContent = isReady
+      ? `${totalItems} gift set${totalItems > 1 ? "s" : ""} selected · ${totalPieces} total box${totalPieces > 1 ? "es" : ""} · Subtotal ${formatPeso(totalAmount)}`
+      : `${totalItems} item${totalItems > 1 ? "s" : ""} selected · ${totalPieces} pc${totalPieces > 1 ? "s" : ""} per gift set`;
+
+    selectedChipsContainer.innerHTML = Array.from(activeMap.values())
       .map(
         (item) => `
         <span class="gb-selected-chip">
@@ -626,9 +702,10 @@ document.addEventListener("DOMContentLoaded", () => {
       )
       .join("");
 
+    const activeCards = isReady ? readyProductCards : customProductCards;
     selectedChipsContainer.querySelectorAll("[data-remove-chip]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const card = productCards.find((c) => c.dataset.itemId === btn.dataset.removeChip);
+        const card = activeCards.find((c) => c.dataset.itemId === btn.dataset.removeChip);
         if (card) deselectProductCard(card);
       });
     });
@@ -636,10 +713,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const selectProductCard = (card, qty = 1) => {
     const id = card.dataset.itemId;
+    const isReadyCard = card.dataset.readyItem === "true";
+    const cardMap = isReadyCard ? selectedReadyItems : selectedCustomItems;
     const rawPrice = card.dataset.price ? Number(card.dataset.price) : null;
     const clampedQty = Math.max(1, Math.min(999, Number(qty) || 1));
 
-    selectedItems.set(id, {
+    cardMap.set(id, {
       id,
       name: card.dataset.item,
       category: card.dataset.category,
@@ -659,14 +738,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (stepper) stepper.hidden = false;
     if (qtyInput) qtyInput.value = String(clampedQty);
 
-    document.getElementById("giftStepTwoError").textContent = "";
+    const stepTwoErr = document.getElementById("giftStepTwoError");
+    if (stepTwoErr) stepTwoErr.textContent = "";
     syncSelectedTray();
     saveProgress();
   };
 
   const deselectProductCard = (card) => {
     const id = card.dataset.itemId;
-    selectedItems.delete(id);
+    const isReadyCard = card.dataset.readyItem === "true";
+    const cardMap = isReadyCard ? selectedReadyItems : selectedCustomItems;
+    cardMap.delete(id);
     card.dataset.selected = "false";
 
     const trigger = card.querySelector(".gift-product-trigger");
@@ -687,6 +769,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const decBtn = card.querySelector('[data-qty-action="dec"]');
     const incBtn = card.querySelector('[data-qty-action="inc"]');
     const qtyInput = card.querySelector(".gb-qty-input");
+    const cardMap = card.dataset.readyItem === "true" ? selectedReadyItems : selectedCustomItems;
 
     const toggleCard = () => {
       if (card.dataset.selected === "true") {
@@ -702,7 +785,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (decBtn) {
       decBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        const existing = selectedItems.get(card.dataset.itemId);
+        const existing = cardMap.get(card.dataset.itemId);
         if (!existing) return;
         if (existing.quantity <= 1) {
           deselectProductCard(card);
@@ -715,7 +798,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (incBtn) {
       incBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        const existing = selectedItems.get(card.dataset.itemId);
+        const existing = cardMap.get(card.dataset.itemId);
         const nextQty = existing ? existing.quantity + 1 : 1;
         selectProductCard(card, nextQty);
       });
@@ -965,44 +1048,49 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const updateBudgetAndTotals = () => {
     const setQty = Math.max(1, parseInt(setQtyInput.value, 10) || 1);
+    const budgetLabelEl = document.getElementById("giftSummaryBudgetLabel");
     const budgetEl = document.getElementById("giftReviewBudget");
     const collectionEl = document.getElementById("giftReviewCollection");
+    const itemCountLabelEl = document.getElementById("giftSummaryItemCountLabel");
     const itemCountEl = document.getElementById("giftReviewItemCount");
     const subtotalEl = document.getElementById("giftReviewSubtotal");
     const packagingCostEl = document.getElementById("giftReviewPackagingCost");
     const totalEl = document.getElementById("giftReviewEstimatedTotal");
 
+    const activeMap = getActiveSelectedMap();
+    let distinctCount = activeMap.size;
+    let totalPiecesPerSet = 0;
+    let pricedSubtotal = 0;
+
+    activeMap.forEach((item) => {
+      totalPiecesPerSet += item.quantity;
+      if (item.price !== null) {
+        pricedSubtotal += item.price * item.quantity;
+      }
+    });
+
+    if (flowMode === "ready-made") {
+      if (budgetLabelEl) budgetLabelEl.textContent = "Order Type";
+      budgetEl.textContent = "Ready-Made Gift Sets";
+      collectionEl.textContent = "Curated Ready-Made Collection";
+      if (itemCountLabelEl) itemCountLabelEl.textContent = "Selected Gift Sets";
+      itemCountEl.textContent = `${distinctCount} Set${distinctCount === 1 ? "" : "s"} (${totalPiecesPerSet} box${totalPiecesPerSet === 1 ? "" : "es"})`;
+      subtotalEl.textContent = formatPeso(pricedSubtotal);
+      packagingCostEl.textContent = selectedPackaging || "Included in quote";
+      totalEl.textContent = formatPeso(pricedSubtotal);
+      return;
+    }
+
+    if (budgetLabelEl) budgetLabelEl.textContent = "Selected Budget";
     if (selectedBudget.range) {
       budgetEl.textContent = selectedBudget.range;
       collectionEl.textContent = selectedBudget.collection;
     } else {
       budgetEl.textContent = "Flexible / Open Budget";
-      collectionEl.textContent =
-        flowMode === "ready-made" ? "Ready-Made Gift Selection" : "Custom Inquiry";
+      collectionEl.textContent = "Custom Inquiry";
     }
 
-    if (flowMode === "ready-made") {
-      itemCountEl.textContent = selectedReadyBundle ? "1 Ready-Made Set" : "0 sets";
-      subtotalEl.textContent = "Custom Quote";
-      packagingCostEl.textContent = selectedPackaging || "Standard presentation";
-      totalEl.textContent = `Quote for ${setQty} set${setQty > 1 ? "s" : ""}`;
-      return;
-    }
-
-    let distinctCount = selectedItems.size;
-    let totalPiecesPerSet = 0;
-    let pricedSubtotal = 0;
-    let allPriced = distinctCount > 0;
-
-    selectedItems.forEach((item) => {
-      totalPiecesPerSet += item.quantity;
-      if (item.price !== null) {
-        pricedSubtotal += item.price * item.quantity;
-      } else {
-        allPriced = false;
-      }
-    });
-
+    if (itemCountLabelEl) itemCountLabelEl.textContent = "Items per Set";
     itemCountEl.textContent = `${distinctCount} Item${distinctCount === 1 ? "" : "s"} (${totalPiecesPerSet} pc${totalPiecesPerSet === 1 ? "" : "s"})`;
     subtotalEl.textContent = "Custom Quote";
     packagingCostEl.textContent = "Included in quote";
@@ -1010,23 +1098,23 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const updateReview = () => {
-    const needsInlineContact =
-      flowMode === "ready-made" && (!nameInput.value.trim() || !validateEmailFormat(emailInput.value.trim()));
+    const isReady = flowMode === "ready-made";
 
     if (reviewCustomerReadonly && reviewCustomerInputs) {
-      reviewCustomerReadonly.hidden = needsInlineContact;
-      reviewCustomerInputs.hidden = !needsInlineContact;
+      reviewCustomerReadonly.hidden = false;
+      reviewCustomerInputs.hidden = true;
     }
 
-    if (needsInlineContact) {
-      if (reviewNameInput) reviewNameInput.value = nameInput.value;
-      if (reviewEmailInput) reviewEmailInput.value = emailInput.value;
-    } else {
-      const reviewNameEl = document.getElementById("giftReviewName");
-      const reviewEmailEl = document.getElementById("giftReviewEmail");
-      if (reviewNameEl) reviewNameEl.textContent = nameInput.value.trim() || "—";
-      if (reviewEmailEl) reviewEmailEl.textContent = emailInput.value.trim() || "—";
+    const reviewNameEl = document.getElementById("giftReviewName");
+    const reviewEmailEl = document.getElementById("giftReviewEmail");
+    const reviewMobileEl = document.getElementById("giftReviewMobile");
+    if (reviewNameEl) reviewNameEl.textContent = nameInput.value.trim() || "—";
+    if (reviewEmailEl) reviewEmailEl.textContent = emailInput.value.trim() || "—";
+    if (reviewMobileEl) {
+      reviewMobileEl.textContent = mobileInput && mobileInput.value.trim() ? mobileInput.value.trim() : "—";
     }
+    if (reviewMobileWrap) reviewMobileWrap.hidden = !isReady;
+    if (reviewCustomerReadonly) reviewCustomerReadonly.classList.toggle("is-three-col", isReady);
 
     // Selected products list (image-based cards, max 3 with toggle)
     const productListEl = document.getElementById("giftReviewProductList");
@@ -1035,12 +1123,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const seeMoreIcon = document.getElementById("giftSeeMoreIcon");
     productListEl.innerHTML = "";
 
-    const createProductRow = (item, isReadyMade = false) => {
+    const createProductRow = (item) => {
       const row = document.createElement("div");
       row.className = "gb-review-product-row";
 
       const imgWrap = document.createElement("div");
-      imgWrap.className = `gb-review-product-img${isReadyMade ? " is-cover" : ""}`;
+      imgWrap.className = `gb-review-product-img${isReady ? " is-cover" : ""}`;
       if (item.image) {
         const img = document.createElement("img");
         img.src = item.image;
@@ -1052,17 +1140,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const info = document.createElement("div");
       info.className = "gb-review-product-info";
+      const unitPriceNote =
+        item.price !== null ? `<span>${formatPeso(item.price)} each</span>` : "";
       info.innerHTML = `
         <strong>${escapeHtml(item.name)}</strong>
         <div class="gb-review-product-meta">
           <span>${escapeHtml(item.category || "Gift Bundle")}</span>
-          <span class="gb-review-qty-pill">${isReadyMade ? "Curated Set" : `Qty: ${item.quantity}`}</span>
+          ${unitPriceNote}
+          <span class="gb-review-qty-pill">Qty: ${item.quantity}</span>
         </div>
       `;
 
       const priceCol = document.createElement("div");
       priceCol.className = "gb-review-product-price";
-      priceCol.textContent = "Custom Quote";
+      priceCol.textContent =
+        item.price !== null ? formatPeso(item.price * item.quantity) : "Custom Quote";
 
       row.appendChild(imgWrap);
       row.appendChild(info);
@@ -1070,47 +1162,42 @@ document.addEventListener("DOMContentLoaded", () => {
       return row;
     };
 
-    if (flowMode === "ready-made" && selectedReadyBundle) {
-      productListEl.appendChild(createProductRow(selectedReadyBundle, true));
+    const items = Array.from(getActiveSelectedMap().values());
+    if (items.length === 0) {
+      const emptyNotice = document.createElement("p");
+      emptyNotice.className = "gb-review-empty";
+      emptyNotice.textContent = isReady ? "No ready-made gift sets selected." : "No items selected.";
+      productListEl.appendChild(emptyNotice);
       if (seeMoreBtn) seeMoreBtn.hidden = true;
     } else {
-      const items = Array.from(selectedItems.values());
-      if (items.length === 0) {
-        const emptyNotice = document.createElement("p");
-        emptyNotice.className = "gb-review-empty";
-        emptyNotice.textContent = "No items selected.";
-        productListEl.appendChild(emptyNotice);
-        if (seeMoreBtn) seeMoreBtn.hidden = true;
-      } else {
-        const visibleItems = items.slice(0, 3);
-        visibleItems.forEach((item) => {
-          productListEl.appendChild(createProductRow(item));
+      const visibleItems = items.slice(0, 3);
+      visibleItems.forEach((item) => {
+        productListEl.appendChild(createProductRow(item));
+      });
+
+      const extraItems = items.slice(3);
+      if (extraItems.length > 0) {
+        const extraContainer = document.createElement("div");
+        extraContainer.className = "gb-review-extra-items";
+        extraContainer.id = "giftReviewExtraItems";
+        extraContainer.hidden = true;
+        extraItems.forEach((item) => {
+          extraContainer.appendChild(createProductRow(item));
         });
+        productListEl.appendChild(extraContainer);
 
-        const extraItems = items.slice(3);
-        if (extraItems.length > 0) {
-          const extraContainer = document.createElement("div");
-          extraContainer.className = "gb-review-extra-items";
-          extraContainer.id = "giftReviewExtraItems";
-          extraContainer.hidden = true;
-          extraItems.forEach((item) => {
-            extraContainer.appendChild(createProductRow(item));
-          });
-          productListEl.appendChild(extraContainer);
-
-          if (seeMoreBtn) {
-            seeMoreBtn.hidden = false;
-            seeMoreBtn.setAttribute("data-expanded", "false");
-            if (seeMoreText) {
-              seeMoreText.textContent = `See more (+${extraItems.length} item${extraItems.length > 1 ? "s" : ""})`;
-            }
-            if (seeMoreIcon) {
-              seeMoreIcon.className = "fa-solid fa-chevron-down";
-            }
+        if (seeMoreBtn) {
+          seeMoreBtn.hidden = false;
+          seeMoreBtn.setAttribute("data-expanded", "false");
+          if (seeMoreText) {
+            seeMoreText.textContent = `See more (+${extraItems.length} item${extraItems.length > 1 ? "s" : ""})`;
           }
-        } else {
-          if (seeMoreBtn) seeMoreBtn.hidden = true;
+          if (seeMoreIcon) {
+            seeMoreIcon.className = "fa-solid fa-chevron-down";
+          }
         }
+      } else {
+        if (seeMoreBtn) seeMoreBtn.hidden = true;
       }
     }
 
@@ -1298,9 +1385,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   if (editItemsBtn) {
-    editItemsBtn.addEventListener("click", () => {
-      setView(flowMode === "ready-made" ? "ready-made" : 2);
-    });
+    editItemsBtn.addEventListener("click", () => setView(2));
   }
 
   if (editCustomerBtn) {
@@ -1319,7 +1404,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (isExpanded) {
         extraContainer.hidden = true;
         seeMoreProductsBtn.setAttribute("data-expanded", "false");
-        const extraCount = Math.max(0, selectedItems.size - 3);
+        const extraCount = Math.max(0, getActiveSelectedMap().size - 3);
         if (seeMoreText) {
           seeMoreText.textContent = `See more (+${extraCount} item${extraCount > 1 ? "s" : ""})`;
         }
@@ -1346,13 +1431,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (stepNum === 1 && !validateStepOne()) {
         return;
       }
-      if (stepNum === 1 && flowMode === "ready-made") {
-        setView(selectedReadyBundle ? 3 : "ready-made");
-        return;
-      }
-      if (stepNum === 2 && selectedItems.size === 0) {
+      if (stepNum === 2 && getActiveSelectedMap().size === 0) {
         document.getElementById("giftStepTwoError").textContent =
-          "Please select at least one merchandise item to continue.";
+          flowMode === "ready-made"
+            ? "Please select at least one ready-made gift set to continue."
+            : "Please select at least one merchandise item to continue.";
         return;
       }
       setView(Number(button.dataset.nextStep));
@@ -1360,17 +1443,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   previousButton.addEventListener("click", () => {
-    if (currentView === "ready-made") {
-      showEntryOptions();
-      return;
-    }
-
     const stepNum = Number(currentView);
-    if (stepNum === 3 && flowMode === "ready-made") {
-      setView("ready-made");
-    } else if (stepNum === 1 && flowMode === "ready-made") {
-      setView("ready-made");
-    } else if (stepNum > 1) {
+    if (stepNum > 1) {
       setView(stepNum - 1);
     }
   });
@@ -1389,39 +1463,45 @@ document.addEventListener("DOMContentLoaded", () => {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const fullName = (reviewNameInput && !reviewCustomerInputs.hidden
-      ? reviewNameInput.value
-      : nameInput.value
-    ).trim();
-    const email = (reviewEmailInput && !reviewCustomerInputs.hidden
-      ? reviewEmailInput.value
-      : emailInput.value
-    ).trim();
-    const quantity = Math.max(1, parseInt(setQtyInput.value, 10) || 1);
+    const isReady = flowMode === "ready-made";
+    const activeMap = getActiveSelectedMap();
+    const fullName = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const mobile = mobileInput ? mobileInput.value.trim() : "";
+
+    let readyTotalBoxes = 0;
+    let readySubtotal = 0;
+    activeMap.forEach((item) => {
+      readyTotalBoxes += item.quantity;
+      if (item.price !== null) readySubtotal += item.price * item.quantity;
+    });
+
+    const quantity = isReady
+      ? Math.max(1, readyTotalBoxes)
+      : Math.max(1, parseInt(setQtyInput.value, 10) || 1);
 
     if (!fullName) {
       showSubmitFeedback("Please enter your name before sending your gift request.", false);
-      if (reviewCustomerInputs && !reviewCustomerInputs.hidden && reviewNameInput) {
-        reviewNameInput.focus();
-      }
       return;
     }
 
     if (!email || !validateEmailFormat(email)) {
       showSubmitFeedback("Please enter a valid email address before sending your request.", false);
-      if (reviewCustomerInputs && !reviewCustomerInputs.hidden && reviewEmailInput) {
-        reviewEmailInput.focus();
-      }
       return;
     }
 
-    if (flowMode === "ready-made" && !selectedReadyBundle) {
-      showSubmitFeedback("Please select a ready-made gift bundle first.", false);
+    if (isReady && (!mobile || !validateMobileFormat(mobile))) {
+      showSubmitFeedback("Please enter a valid mobile number before sending your request.", false);
       return;
     }
 
-    if (flowMode === "custom" && selectedItems.size === 0) {
-      showSubmitFeedback("Please select at least one merchandise item.", false);
+    if (activeMap.size === 0) {
+      showSubmitFeedback(
+        isReady
+          ? "Please select at least one ready-made gift set."
+          : "Please select at least one merchandise item.",
+        false
+      );
       return;
     }
 
@@ -1430,19 +1510,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (greetingCardCheckbox && greetingCardCheckbox.checked) addons.push("Include a greeting card");
     if (ribbonCheckbox && ribbonCheckbox.checked) addons.push("Include a ribbon");
 
-    const productsLines =
-      flowMode === "ready-made" && selectedReadyBundle
-        ? [`- Ready-Made Gift Bundle: ${selectedReadyBundle.name} (${quantity} set${quantity > 1 ? "s" : ""})`]
-        : Array.from(selectedItems.values()).map(
-            (item) => `- ${item.quantity}x ${item.name} (${item.category})`
-          );
+    const productsLines = Array.from(activeMap.values()).map((item) =>
+      item.price !== null
+        ? `- ${item.quantity}x ${item.name} (${item.category} — ${formatPeso(item.price)} each)`
+        : `- ${item.quantity}x ${item.name} (${item.category})`
+    );
 
-    const budgetSummary = selectedBudget.range
-      ? `${selectedBudget.range} (${selectedBudget.collection})`
-      : "Flexible / Not specified";
+    const budgetSummary = isReady
+      ? `Estimated Total: ${formatPeso(readySubtotal)}`
+      : selectedBudget.range
+        ? `${selectedBudget.range} (${selectedBudget.collection})`
+        : "Flexible / Not specified";
 
     const inquiryDetails = [
-      `Order Type: ${flowMode === "ready-made" ? "Shop Ready-Made Gifts" : "Build Your Own Gift"}`,
+      `Order Type: ${isReady ? "Shop Ready-Made Gifts" : "Build Your Own Gift"}`,
       `Budget Range: ${budgetSummary}`,
       `Number of Gift Sets: ${quantity}`,
       "",
@@ -1468,7 +1549,7 @@ document.addEventListener("DOMContentLoaded", () => {
     request.append("firstName", nameParts[0] || fullName);
     request.append("lastName", nameParts.slice(1).join(" "));
     request.append("workEmail", email);
-    request.append("contactNumber", "Not provided");
+    request.append("contactNumber", mobile || "Not provided");
     request.append("quantityNeeded", `${quantity} gift set${quantity > 1 ? "s" : ""}`);
     request.append("neededBy", "Flexible");
     request.append("tellUsMore", inquiryDetails);
@@ -1478,21 +1559,12 @@ document.addEventListener("DOMContentLoaded", () => {
     request.append(
       "productsData",
       JSON.stringify(
-        flowMode === "ready-made" && selectedReadyBundle
-          ? [
-              {
-                name: selectedReadyBundle.name,
-                category: "Ready-Made Gift Set",
-                quantity: quantity,
-                image: selectedReadyBundle.image || "",
-              },
-            ]
-          : Array.from(selectedItems.values()).map((item) => ({
-              name: item.name,
-              category: item.category || "Merchandise",
-              quantity: item.quantity,
-              image: item.image || "",
-            }))
+        Array.from(activeMap.values()).map((item) => ({
+          name: item.name,
+          category: item.category || (isReady ? "Ready-Made Gift Set" : "Merchandise"),
+          quantity: item.quantity,
+          image: item.image || "",
+        }))
       )
     );
     request.append("personalNames", personalNamesInput ? personalNamesInput.value.trim() : "");
@@ -1565,6 +1637,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (nameInput && typeof saved.name === "string") nameInput.value = saved.name;
       if (emailInput && typeof saved.email === "string") emailInput.value = saved.email;
+      if (mobileInput && typeof saved.mobile === "string") mobileInput.value = saved.mobile;
 
       if (saved.selectedBudget && typeof saved.selectedBudget === "object") {
         selectedBudget = {
@@ -1596,7 +1669,15 @@ document.addEventListener("DOMContentLoaded", () => {
       if (Array.isArray(saved.selectedItems)) {
         saved.selectedItems.forEach((entry) => {
           if (!entry || !entry.id) return;
-          const card = productCards.find((c) => c.dataset.itemId === String(entry.id));
+          const card = customProductCards.find((c) => c.dataset.itemId === String(entry.id));
+          if (card) selectProductCard(card, entry.quantity);
+        });
+      }
+
+      if (Array.isArray(saved.selectedReadyItems)) {
+        saved.selectedReadyItems.forEach((entry) => {
+          if (!entry || !entry.id) return;
+          const card = readyProductCards.find((c) => c.dataset.itemId === String(entry.id));
           if (card) selectProductCard(card, entry.quantity);
         });
       }
@@ -1644,26 +1725,30 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       flowMode = !readyMadeDisabled && saved.flowMode === "ready-made" ? "ready-made" : "custom";
-      if (flowMode === "ready-made" && saved.selectedReadyBundle) {
-        selectedReadyBundle = saved.selectedReadyBundle;
+      if (saved.highestReachedByMode && typeof saved.highestReachedByMode === "object") {
+        highestReachedByMode = {
+          custom: Math.max(1, Math.min(4, Number(saved.highestReachedByMode.custom) || 1)),
+          "ready-made": Math.max(1, Math.min(4, Number(saved.highestReachedByMode["ready-made"]) || 1)),
+        };
+      } else {
+        const savedHighest = Number(saved.highestReachedStep);
+        highestReachedByMode[flowMode] = Number.isFinite(savedHighest)
+          ? Math.max(1, Math.min(4, savedHighest))
+          : 1;
       }
-
-      const savedHighest = Number(saved.highestReachedStep);
-      highestReachedStep = Number.isFinite(savedHighest) ? Math.max(1, Math.min(4, savedHighest)) : 1;
+      highestReachedStep = highestReachedByMode[flowMode] || 1;
 
       let targetView = Number(saved.currentView);
-      if (saved.currentView === "ready-made" && flowMode === "ready-made") {
-        targetView = "ready-made";
-      } else if (!Number.isFinite(targetView) || targetView < 1 || targetView > 4) {
+      if (!Number.isFinite(targetView) || targetView < 1 || targetView > 4) {
         targetView = 1;
       }
+
+      applyFlowModeUI(flowMode);
 
       if (saved.screen === "builder") {
         activeScreen = "builder";
         intro.hidden = true;
         builder.hidden = false;
-        builderTitle.textContent =
-          flowMode === "ready-made" ? "Shop ready-made gifts" : "Build your own gift";
         setView(targetView, false);
       } else if (saved.screen === "entry") {
         activeScreen = "entry";

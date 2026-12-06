@@ -195,7 +195,13 @@
 .gb-review-text-actions[hidden],
 .gb-review-inline-editor[hidden],
 .gb-review-text-clamped[hidden],
-.gb-submit-feedback[hidden] {
+.gb-submit-feedback[hidden],
+#giftMobileWrap[hidden],
+#giftBudgetSection[hidden],
+#giftCustomCatalogWrap[hidden],
+#giftReadyCatalogWrap[hidden],
+#giftReviewMobileWrap[hidden],
+#giftSummaryQtyRow[hidden] {
   display: none !important;
 }
 
@@ -961,12 +967,35 @@ body {
   gap: 16px;
 }
 
+/* Ready-Made 6 Portrait Items Grid (3 cols x 2 rows) */
+.rm-item-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.gb-product-price {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0a2a44;
+  background: rgba(244, 186, 49, 0.22);
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-bottom: 5px;
+}
+
+.gift-builder-fields.is-three-col,
+.gb-review-info-grid.is-three-col {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .gift-product-card {
   display: flex;
   flex-direction: column;
-  border: 1.5px solid #e1e8f0;
+  border: 1px solid #eef2f6;
   border-radius: 16px;
   background: #ffffff;
+  box-shadow: 0 14px 30px -6px rgba(10, 42, 68, 0.14), 0 4px 12px rgba(10, 42, 68, 0.06);
   overflow: hidden;
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
@@ -978,7 +1007,7 @@ body {
 .gift-product-card:hover {
   transform: translateY(-3px);
   border-color: #f4ba31;
-  box-shadow: 0 12px 24px rgba(10, 42, 68, 0.08);
+  box-shadow: 0 20px 38px -8px rgba(10, 42, 68, 0.18), 0 6px 16px rgba(10, 42, 68, 0.08);
 }
 
 .gift-product-card[data-selected="true"] {
@@ -1004,7 +1033,7 @@ body {
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  background: #0a2a44;
+  background: #ffffff;
   overflow: hidden;
 }
 
@@ -1014,6 +1043,17 @@ body {
   object-fit: contain;
   display: block;
   transition: transform 0.3s ease;
+}
+
+.gift-product-thumb.rm-portrait-thumb {
+  aspect-ratio: 6 / 7;
+  background: #ffffff;
+  padding: 8px;
+}
+
+.gift-product-thumb.rm-portrait-thumb img {
+  object-fit: contain;
+  object-position: center;
 }
 
 .gift-product-card:hover .gift-product-thumb img {
@@ -1041,8 +1081,9 @@ body {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.72);
-  background: rgba(10, 42, 68, 0.52);
+  border: 1.5px solid #cbd5e1;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 8px rgba(10, 42, 68, 0.12);
   color: transparent;
   display: inline-flex;
   align-items: center;
@@ -2423,5 +2464,26 @@ body {
   .gift-builder-step.is-entering,
   .bundle-entry-section.is-entering {
     animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .rm-item-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .gift-builder-fields.is-three-col,
+  .gb-review-info-grid.is-three-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .rm-item-grid {
+    grid-template-columns: 1fr;
+    max-width: 380px;
+    margin: 0 auto;
+    gap: 16px;
   }
 }

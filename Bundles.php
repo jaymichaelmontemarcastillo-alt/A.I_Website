@@ -41,8 +41,8 @@ require_once 'includes/merchandise_catalog.php';
               <i class="fa-solid fa-gift"></i>
             </div>
             <h3>Shop Ready-Made Gifts</h3>
-            <p>Pick from curated gift bundles and jump straight to personalization and packaging.</p>
-            <button type="button" class="bundle-hero-button bundle-entry-cta is-disabled" data-start-mode="ready-made" disabled aria-disabled="true" title="Coming soon">
+            <p>Choose from our curated gift sets, pick your quantities, and personalize your packaging.</p>
+            <button type="button" class="bundle-hero-button bundle-entry-cta" data-start-mode="ready-made">
               Shop Ready-Made Gifts
             </button>
           </article>

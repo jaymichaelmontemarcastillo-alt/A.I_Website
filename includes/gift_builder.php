@@ -40,7 +40,7 @@ foreach ($merchCatalog as $catalogItem) {
                     </span>
                     <span class="gb-progress-text">
                         <small>Step 01</small>
-                        <strong>Your Details &amp; Budget</strong>
+                        <strong id="giftStepOneNavLabel">Your Details &amp; Budget</strong>
                     </span>
                 </button>
                 <button type="button" class="gb-progress-step is-upcoming" data-progress-step="2" disabled>
@@ -50,7 +50,7 @@ foreach ($merchCatalog as $catalogItem) {
                     </span>
                     <span class="gb-progress-text">
                         <small>Step 02</small>
-                        <strong>Build Your Gift</strong>
+                        <strong id="giftStepTwoNavLabel">Build Your Gift</strong>
                     </span>
                 </button>
                 <button type="button" class="gb-progress-step is-upcoming" data-progress-step="3" disabled>
@@ -83,64 +83,18 @@ foreach ($merchCatalog as $catalogItem) {
         <form id="giftBuilderForm" class="gift-builder-card" novalidate>
             <div class="gift-builder-content">
 
-                <!-- READY-MADE FLOW SELECTION SCREEN (Proceeds straight to Step 3 once selected) -->
-                <section class="gift-builder-step" data-ready-made-step="true" hidden>
-                    <div class="gb-step-head">
-                        <h3>Pick a curated gift bundle</h3>
-                        <p class="gift-builder-help">Select a ready-made gift bundle below, then continue directly to Step 3 to personalize packaging, cards, and details.</p>
-                    </div>
-
-                    <div class="gb-info-banner">
-                        <i class="fa-solid fa-images" aria-hidden="true"></i>
-                        <span>Preview bundle photos are shown below. Updated product photos can also be attached or confirmed during personalization.</span>
-                    </div>
-
-                    <div class="gb-ready-grid" role="radiogroup" aria-label="Ready-made gift bundles">
-                        <?php foreach ($readyMadeBundles as $bundle): ?>
-                            <button type="button"
-                                    class="gb-ready-card"
-                                    role="radio"
-                                    aria-checked="false"
-                                    data-ready-bundle-id="<?php echo htmlspecialchars($bundle['id']); ?>"
-                                    data-ready-bundle-name="<?php echo htmlspecialchars($bundle['name']); ?>"
-                                    data-ready-bundle-desc="<?php echo htmlspecialchars($bundle['description']); ?>"
-                                    data-ready-bundle-image="<?php echo htmlspecialchars($bundle['image']); ?>">
-                                <div class="gb-ready-thumb">
-                                    <?php if (!empty($bundle['image'])): ?>
-                                        <img src="<?php echo htmlspecialchars($bundle['image']); ?>" alt="<?php echo htmlspecialchars($bundle['name']); ?>" loading="eager">
-                                    <?php else: ?>
-                                        <div class="gb-ready-placeholder">
-                                            <i class="fa-solid fa-gift" aria-hidden="true"></i>
-                                            <span>Photo coming soon</span>
-                                        </div>
-                                    <?php endif; ?>
-                                    <span class="gb-check-badge" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
-                                </div>
-                                <div class="gb-ready-body">
-                                    <span class="gb-cat-chip">Ready-Made Set</span>
-                                    <h4><?php echo htmlspecialchars($bundle['name']); ?></h4>
-                                    <p><?php echo htmlspecialchars($bundle['description']); ?></p>
-                                </div>
-                            </button>
-                        <?php endforeach; ?>
-                    </div>
-
-                    <p class="gift-builder-error" id="giftReadyMadeError" role="alert"></p>
-                </section>
-
-                <!-- STEP 1: YOUR DETAILS & BUDGET -->
+                <!-- STEP 1: YOUR DETAILS & BUDGET (CUSTOM) / CONTACT DETAILS (READY-MADE) -->
                 <section class="gift-builder-step" data-gift-step="1">
                     <div class="gb-step-head">
-                        <h3>What's your ideal gift budget?</h3>
-                        <p class="gift-builder-help">Set a spending range that feels right, and we'll help you find the perfect gifts within it.</p>
+                        <h3 id="giftStepOneTitle">What's your ideal gift budget?</h3>
+                        <p class="gift-builder-help" id="giftStepOneHelp">Set a spending range that feels right, and we'll help you find the perfect gifts within it.</p>
                     </div>
 
                     <div class="gb-flat-section">
                         <div class="gb-flat-section-head">
                             <h4>Your Contact Information</h4>
- 
                         </div>
-                        <div class="gift-builder-fields">
+                        <div class="gift-builder-fields" id="giftStepOneContactFields">
                             <div class="gift-field" data-field-wrap="giftName">
                                 <label for="giftName">Name <span class="gb-required">*</span></label>
                                 <input id="giftName" name="giftName" type="text" autocomplete="name" placeholder="e.g. Juan Dela Cruz" required>
@@ -151,10 +105,15 @@ foreach ($merchCatalog as $catalogItem) {
                                 <input id="giftEmail" name="giftEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
                                 <span class="gb-field-error" id="giftEmailError" role="alert"></span>
                             </div>
+                            <div class="gift-field" id="giftMobileWrap" data-field-wrap="giftMobile" hidden>
+                                <label for="giftMobile">Mobile Number <span class="gb-required">*</span></label>
+                                <input id="giftMobile" name="giftMobile" type="tel" autocomplete="tel" placeholder="e.g. 09XX XXX XXXX">
+                                <span class="gb-field-error" id="giftMobileError" role="alert"></span>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="gb-flat-section">
+                    <div class="gb-flat-section" id="giftBudgetSection">
                         <div class="gb-flat-section-head">
                             <h4>Select Your Budget Range <span class="gb-required">*</span></h4>
                         </div>
@@ -208,35 +167,37 @@ foreach ($merchCatalog as $catalogItem) {
                     </div>
                 </section>
 
-                <!-- STEP 2: BUILD YOUR GIFT -->
+                <!-- STEP 2: BUILD YOUR GIFT / SHOP READY-MADE GIFTS -->
                 <section class="gift-builder-step" data-gift-step="2" hidden>
                     <div class="gb-step-head">
-                        <h3>Pick what goes inside.</h3>
-                        <p class="gift-builder-help">Mix and match products, quantities, and gift combinations.</p>
+                        <h3 id="giftStepTwoTitle">Pick what goes inside.</h3>
+                        <p class="gift-builder-help" id="giftStepTwoHelp">Mix and match products, quantities, and gift combinations.</p>
                     </div>
 
-                    <div class="gb-info-banner" id="giftBudgetGuideBanner">
-                        <i class="fa-solid fa-compass" aria-hidden="true"></i>
-                        <span>Your selected budget (<strong id="giftBudgetGuideLabel">Spending guide</strong>) is a guide — all merchandise items remain available to mix and match.</span>
-                    </div>
-
-                    <div class="gb-catalog-toolbar">
-                        <div class="gift-category-filters" role="group" aria-label="Filter by merchandise category">
-                            <button type="button" class="gift-category-filter is-active" data-category-filter="All" aria-pressed="true">
-                                All <span class="gb-filter-count"><?php echo (int)$categoryCounts['All']; ?></span>
-                            </button>
-                            <?php foreach ($merchCategories as $catName => $catMeta): ?>
-                                <button type="button" class="gift-category-filter" data-category-filter="<?php echo htmlspecialchars($catName); ?>" aria-pressed="false">
-                                    <i class="fa-solid <?php echo htmlspecialchars($catMeta['icon']); ?>" aria-hidden="true"></i>
-                                    <span><?php echo htmlspecialchars($catName); ?></span>
-                                    <span class="gb-filter-count"><?php echo (int)($categoryCounts[$catName] ?? 0); ?></span>
-                                </button>
-                            <?php endforeach; ?>
+                    <div id="giftCustomCatalogWrap">
+                        <div class="gb-info-banner" id="giftBudgetGuideBanner">
+                            <i class="fa-solid fa-compass" aria-hidden="true"></i>
+                            <span>Your selected budget (<strong id="giftBudgetGuideLabel">Spending guide</strong>) is a guide — all merchandise items remain available to mix and match.</span>
                         </div>
 
-                        <div class="gb-search-box">
-                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                            <input type="search" id="giftProductSearch" placeholder="Search mugs, totes, pens..." aria-label="Search custom merchandise items">
+                        <div class="gb-catalog-toolbar">
+                            <div class="gift-category-filters" role="group" aria-label="Filter by merchandise category">
+                                <button type="button" class="gift-category-filter is-active" data-category-filter="All" aria-pressed="true">
+                                    All <span class="gb-filter-count"><?php echo (int)$categoryCounts['All']; ?></span>
+                                </button>
+                                <?php foreach ($merchCategories as $catName => $catMeta): ?>
+                                    <button type="button" class="gift-category-filter" data-category-filter="<?php echo htmlspecialchars($catName); ?>" aria-pressed="false">
+                                        <i class="fa-solid <?php echo htmlspecialchars($catMeta['icon']); ?>" aria-hidden="true"></i>
+                                        <span><?php echo htmlspecialchars($catName); ?></span>
+                                        <span class="gb-filter-count"><?php echo (int)($categoryCounts[$catName] ?? 0); ?></span>
+                                    </button>
+                                <?php endforeach; ?>
+                            </div>
+
+                            <div class="gb-search-box">
+                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                <input type="search" id="giftProductSearch" placeholder="Search mugs, totes, pens..." aria-label="Search custom merchandise items">
+                            </div>
                         </div>
                     </div>
 
@@ -284,6 +245,54 @@ foreach ($merchCatalog as $catalogItem) {
                                 </div>
                             </article>
                         <?php endforeach; ?>
+                    </div>
+
+                    <div id="giftReadyCatalogWrap" hidden>
+                        <div class="gift-item-grid rm-item-grid" id="giftReadyProductGrid">
+                            <?php foreach ($readyMadeBundles as $bundle): ?>
+                                <article class="gift-product-card rm-product-card"
+                                         data-ready-item="true"
+                                         data-item-id="<?php echo htmlspecialchars($bundle['id']); ?>"
+                                         data-item="<?php echo htmlspecialchars($bundle['name']); ?>"
+                                         data-category="<?php echo htmlspecialchars($bundle['category']); ?>"
+                                         data-image="<?php echo htmlspecialchars($bundle['image']); ?>"
+                                         data-price="<?php echo $bundle['price'] !== null ? htmlspecialchars((string)$bundle['price']) : ''; ?>"
+                                         data-selected="false">
+                                    <button type="button" class="gift-product-trigger" aria-pressed="false" aria-label="Select <?php echo htmlspecialchars($bundle['name']); ?>">
+                                        <div class="gift-product-thumb rm-portrait-thumb">
+                                            <?php if (!empty($bundle['image'])): ?>
+                                                <img src="<?php echo htmlspecialchars($bundle['image']); ?>" alt="<?php echo htmlspecialchars($bundle['name']); ?>" loading="eager">
+                                            <?php else: ?>
+                                                <div class="gb-ready-placeholder">
+                                                    <i class="fa-solid fa-gift" aria-hidden="true"></i>
+                                                    <span>Photo coming soon</span>
+                                                </div>
+                                            <?php endif; ?>
+                                            <span class="gb-check-badge" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                                        </div>
+                                        <div class="gift-product-meta rm-product-meta">
+                                            <span class="gb-product-price">₱<?php echo number_format((float)$bundle['price'], 2); ?></span>
+                                            <h4><?php echo htmlspecialchars($bundle['name']); ?></h4>
+                                        </div>
+                                    </button>
+                                    <div class="gift-product-controls">
+                                        <button type="button" class="gb-add-btn" data-toggle-product>
+                                            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                            <span>Add to Gift</span>
+                                        </button>
+                                        <div class="gb-qty-stepper" hidden>
+                                            <button type="button" class="gb-qty-btn" data-qty-action="dec" aria-label="Decrease quantity of <?php echo htmlspecialchars($bundle['name']); ?>">
+                                                <i class="fa-solid fa-minus" aria-hidden="true"></i>
+                                            </button>
+                                            <input type="number" class="gb-qty-input" min="1" max="999" value="1" aria-label="Quantity of <?php echo htmlspecialchars($bundle['name']); ?>">
+                                            <button type="button" class="gb-qty-btn" data-qty-action="inc" aria-label="Increase quantity of <?php echo htmlspecialchars($bundle['name']); ?>">
+                                                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </article>
+                            <?php endforeach; ?>
+                        </div>
                     </div>
 
                     <div class="gb-empty-filter" id="giftCatalogEmpty" hidden>
@@ -454,6 +463,10 @@ foreach ($merchCatalog as $catalogItem) {
                                     <span class="gb-info-label">EMAIL</span>
                                     <strong class="gb-info-value" id="giftReviewEmail">—</strong>
                                 </div>
+                                <div class="gb-info-item" id="giftReviewMobileWrap" hidden>
+                                    <span class="gb-info-label">MOBILE NUMBER</span>
+                                    <strong class="gb-info-value" id="giftReviewMobile">—</strong>
+                                </div>
                             </div>
 
                             <!-- Fallback for Ready-Made flow if contact info wasn't entered yet -->
@@ -494,8 +507,8 @@ foreach ($merchCatalog as $catalogItem) {
                                 </div>
 
                                 <div class="gb-summary-list">
-                                    <div class="gb-summary-item">
-                                        <span class="gb-summary-label">Selected Budget</span>
+                                    <div class="gb-summary-item" id="giftSummaryBudgetRow">
+                                        <span class="gb-summary-label" id="giftSummaryBudgetLabel">Selected Budget</span>
                                         <div class="gb-summary-budget-group">
                                             <strong class="gb-summary-budget-tier" id="giftReviewBudget">Custom Inquiry</strong>
                                             <span class="gb-summary-collection-name" id="giftReviewCollection"></span>
@@ -505,11 +518,11 @@ foreach ($merchCatalog as $catalogItem) {
                                     <div class="gb-summary-divider"></div>
 
                                     <div class="gb-summary-item">
-                                        <span class="gb-summary-label">Items per Set</span>
+                                        <span class="gb-summary-label" id="giftSummaryItemCountLabel">Items per Set</span>
                                         <strong class="gb-summary-item-val" id="giftReviewItemCount">0 items</strong>
                                     </div>
 
-                                    <div class="gb-summary-item gb-summary-qty-item">
+                                    <div class="gb-summary-item gb-summary-qty-item" id="giftSummaryQtyRow">
                                         <label for="giftQuantity" class="gb-summary-label">Number of Gift Sets</label>
                                         <div class="gb-stepper-pill">
                                             <button type="button" class="gb-stepper-btn" id="giftSetQtyDec" aria-label="Decrease quantity">
@@ -633,9 +646,6 @@ foreach ($merchCatalog as $catalogItem) {
             <footer class="gift-builder-actions">
                 <button type="button" class="gift-back-button" data-previous-step hidden>
                     <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back
-                </button>
-                <button type="button" class="gift-next-button" data-ready-made-continue hidden>
-                    Personalize Gift <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                 </button>
                 <button type="button" class="gift-next-button" data-next-step="2">
                     Continue <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
